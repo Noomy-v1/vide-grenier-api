@@ -1,0 +1,53 @@
+version: "0.1"
+
+recits:
+  - id: FAVORIS-005
+    scenario_source: FAVORIS-SC-001
+    titre: Retirer un article de ses favoris
+    labels: [favoris, delete, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux retirer un article de mes favoris
+        afin de ne plus le voir dans ma liste.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux supprimer un favori existant
+        afin qu'il ne soit plus associé à l'utilisateur.
+    criteres_acceptation:
+      - scenario: Retrait d'un favori existant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le favori demandé existe et appartient à cet utilisateur.
+        lorsque:
+          - L'application demande la suppression du favori.
+        alors:
+          - Le favori est supprimé.
+          - L'article n'apparaît plus dans la liste des favoris de l'utilisateur.
+      - scenario: Favori inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun favori ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande la suppression du favori.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API indique que le favori n'a pas été trouvé.
+      - scenario: Suppression du favori d'un autre utilisateur
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le favori demandé appartient à un autre utilisateur.
+        lorsque:
+          - L'application demande la suppression du favori.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API retourne une erreur d'autorisation.
+      - scenario: Suppression sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la suppression d'un favori.
+        alors:
+          - Aucun favori n'est supprimé.
+          - L'API retourne une erreur d'authentification.

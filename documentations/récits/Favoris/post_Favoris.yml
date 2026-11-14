@@ -1,0 +1,54 @@
+version: "0.1"
+
+recits:
+  - id: FAVORIS-003
+    scenario_source: FAVORIS-SC-001
+    titre: Ajouter un article à ses favoris
+    labels: [favoris, post, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux ajouter un article à mes favoris
+        afin de le retrouver facilement plus tard.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux enregistrer un favori associant
+        l'utilisateur connecté à un article donné afin de le sauvegarder.
+    criteres_acceptation:
+      - scenario: Ajout d'un article aux favoris
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé existe.
+          - L'article ne fait pas déjà partie des favoris de cet utilisateur.
+        lorsque:
+          - L'application demande l'ajout de l'article aux favoris.
+        alors:
+          - Un favori est créé, associant l'utilisateur et l'article.
+          - L'API retourne le favori créé.
+      - scenario: Article déjà en favoris
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article fait déjà partie des favoris de cet utilisateur.
+        lorsque:
+          - L'application demande l'ajout de l'article aux favoris.
+        alors:
+          - Aucun doublon n'est créé.
+          - L'API retourne une erreur indiquant que l'article est déjà en favoris.
+      - scenario: Article inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun article ne correspond à l'identifiant fourni.
+        lorsque:
+          - L'application demande l'ajout de l'article aux favoris.
+        alors:
+          - Aucun favori n'est créé.
+          - L'API indique que l'article n'a pas été trouvé.
+      - scenario: Ajout sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande l'ajout d'un article aux favoris.
+        alors:
+          - Aucun favori n'est créé.
+          - L'API retourne une erreur d'authentification.

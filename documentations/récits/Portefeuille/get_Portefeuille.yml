@@ -1,0 +1,98 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /portefeuille — CONSULTATION ET FILTRAGE
+  # ============================================================
+
+  - id: PORTEFEUILLE-001
+    scenario_source: PORTEFEUILLE-SC-001
+    titre: Consulter l'historique de son portefeuille
+    labels: [portefeuille, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter l'historique des mouvements de
+        mon portefeuille afin de comprendre d'où provient mon solde disponible.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les mouvements de
+        portefeuille de l'utilisateur connecté afin de les afficher dans
+        l'écran du portefeuille.
+    criteres_acceptation:
+      - scenario: Consultation de l'historique par un membre authentifié
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande les mouvements de portefeuille de l'utilisateur connecté.
+        alors:
+          - L'API retourne la liste des mouvements de cet utilisateur, du plus récent au plus ancien.
+          - Chaque mouvement contient son identifiant, son type, son montant et la commande associée, le cas échéant.
+      - scenario: Aucun mouvement enregistré
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun mouvement n'existe encore pour cet utilisateur.
+        lorsque:
+          - L'application demande les mouvements de portefeuille de l'utilisateur connecté.
+        alors:
+          - L'API retourne une liste vide.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les mouvements d'un portefeuille.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: PORTEFEUILLE-002
+    scenario_source: PORTEFEUILLE-SC-001
+    titre: Filtrer l'historique de son portefeuille par type de mouvement
+
+    labels:
+      - portefeuille
+      - get
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre,
+        je veux filtrer mes mouvements de portefeuille par type
+        afin de voir, par exemple, seulement mes ventes créditées ou mes retraits.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application mobile Natives 3
+      recit: >
+        En tant qu'application mobile,
+        je veux obtenir les mouvements de portefeuille de l'utilisateur connecté
+        correspondant à un type donné
+        afin de présenter une liste filtrée dans l'écran du portefeuille.
+
+    criteres_acceptation:
+      - scenario: Filtrage réussi par type de mouvement
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le type fourni en paramètre est valide (vente_creditee, recharge, retrait, achat_debite ou correction_moderateur).
+        lorsque:
+          - L'application demande les mouvements de portefeuille filtrés par ce type.
+        alors:
+          - L'API retourne uniquement les mouvements de ce type pour l'utilisateur connecté.
+      - scenario: Type de filtre invalide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le type fourni en paramètre ne correspond à aucun type de mouvement reconnu.
+        lorsque:
+          - L'application demande les mouvements de portefeuille filtrés par ce type.
+        alors:
+          - L'API retourne une erreur décrivant le paramètre invalide.
+      - scenario: Filtrage sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande des mouvements de portefeuille filtrés par type.
+        alors:
+          - Aucun résultat n'est retourné.
+          - L'API retourne une erreur d'authentification.

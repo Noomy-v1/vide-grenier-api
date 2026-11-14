@@ -1,0 +1,46 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /favoris — CONSULTATION
+  # ============================================================
+
+  - id: FAVORIS-001
+    scenario_source: FAVORIS-SC-001
+    titre: Consulter la liste de ses favoris
+    labels: [favoris, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter la liste des articles que j'ai
+        mis en favoris afin de les retrouver facilement.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir la liste des favoris
+        de l'utilisateur connecté afin de les afficher dans l'écran des favoris.
+    criteres_acceptation:
+      - scenario: Consultation des favoris par un membre authentifié
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande la liste des favoris de l'utilisateur connecté.
+        alors:
+          - L'API retourne la liste des favoris de cet utilisateur.
+          - Chaque favori contient son identifiant et les informations de base de l'article (nom, prix, photo, statut).
+      - scenario: Aucun favori enregistré
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le membre n'a ajouté aucun article à ses favoris.
+        lorsque:
+          - L'application demande la liste des favoris de l'utilisateur connecté.
+        alors:
+          - L'API retourne une liste vide.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste des favoris.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.

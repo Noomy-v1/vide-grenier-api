@@ -1,0 +1,141 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # UTILISATEURS — RECHERCHE ET FILTRAGE
+  # ============================================================
+
+  - id: UTILISATEURS-012
+    scenario_source: UTILISATEURS-SC-002
+    titre: Rechercher des vendeuses par quartier
+
+    labels:
+      - utilisateurs
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre,
+        je veux rechercher les vendeuses situées dans un quartier donné
+        afin de faciliter le ramassage en personne de mes achats.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application mobile
+      recit: >
+        En tant qu'application mobile,
+        je veux rechercher les utilisateurs ayant le rôle vendeur
+        associés à un quartier donné
+        afin de présenter au membre les vendeuses pertinentes.
+
+    criteres_acceptation:
+      - scenario: Recherche de vendeuses par quartier
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le quartier recherché existe dans le système.
+        lorsque:
+          - L'application recherche les utilisateurs associés à ce quartier.
+        alors:
+          - L'API retourne les utilisateurs correspondant au quartier recherché.
+          - Chaque utilisateur contient les informations suivantes :
+              - identifiant
+              - prénom
+              - photo
+              - quartier
+              - bio
+
+  - id: UTILISATEURS-013
+    scenario_source: UTILISATEURS-SC-003
+    titre: Rechercher un utilisateur par nom
+
+    labels:
+      - utilisateurs
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur,
+        je veux rechercher un utilisateur par son prénom ou son nom
+        afin de le retrouver rapidement lors d'une intervention.
+
+    utilisateur_systeme:
+      acteurs:
+        - Interface Postman du modérateur
+      recit: >
+        En tant qu'interface d'administration,
+        je veux rechercher les utilisateurs correspondant au texte fourni
+        afin de présenter au modérateur les résultats pertinents.
+
+    criteres_acceptation:
+      - scenario: Recherche d'un utilisateur par nom
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le modérateur a fourni un texte de recherche.
+        lorsque:
+          - L'application recherche les utilisateurs correspondant à ce texte.
+        alors:
+          - L'API retourne les utilisateurs correspondant à la recherche.
+          - Chaque utilisateur contient les informations suivantes :
+              - identifiant
+              - prénom
+              - nom
+              - courriel
+              - rôle
+      - scenario: Recherche sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application recherche un utilisateur par son nom.
+        alors:
+          - Aucun résultat n'est retourné.
+          - L'API retourne une erreur d'authentification.
+
+  - id: UTILISATEURS-014
+    scenario_source: UTILISATEURS-SC-003
+    titre: Filtrer les utilisateurs par rôle
+
+    labels:
+      - utilisateurs
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur,
+        je veux filtrer la liste des utilisateurs selon leur rôle
+        afin de distinguer les membres des autres modérateurs.
+
+    utilisateur_systeme:
+      acteurs:
+        - Interface Postman du modérateur
+      recit: >
+        En tant qu'interface d'administration,
+        je veux obtenir les utilisateurs correspondant à un rôle donné
+        afin de présenter au modérateur une liste filtrée.
+
+    criteres_acceptation:
+      - scenario: Filtrage réussi par rôle
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le rôle fourni en paramètre est valide (membre ou modérateur).
+        lorsque:
+          - L'application demande la liste des utilisateurs filtrée par ce rôle.
+        alors:
+          - L'API retourne uniquement les utilisateurs ayant le rôle demandé.
+          - Chaque utilisateur contient les informations suivantes :
+              - identifiant
+              - prénom
+              - nom
+              - courriel
+              - rôle
+      - scenario: Filtrage avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la liste des utilisateurs filtrée par rôle.
+        alors:
+          - Aucune liste n'est retournée.
+          - L'API retourne une erreur d'autorisation.

@@ -1,0 +1,75 @@
+
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # DELETE /categories/{categorieId} — SUPPRESSION
+  # ============================================================
+
+  - id: CATEGORIES-005
+    scenario_source: CATEGORIES-SC-002
+    titre: Supprimer une catégorie
+    labels: [categories, delete, recit-categorie]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux supprimer une catégorie
+        afin qu'elle ne soit plus utilisée sur la plateforme.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux demander la suppression
+        d'une catégorie afin qu'elle soit retirée du système.
+
+    criteres_acceptation:
+      - scenario: Suppression d'une catégorie existante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée existe.
+          - Aucun article n'est associé à cette catégorie.
+        lorsque:
+          - L'application demande la suppression de la catégorie.
+        alors:
+          - La catégorie est supprimée.
+          - Elle n'est plus accessible dans le système.
+
+      - scenario: Catégorie inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée n'existe pas.
+        lorsque:
+          - L'application demande la suppression de la catégorie.
+        alors:
+          - Aucune catégorie n'est supprimée.
+          - L'API indique que la catégorie n'a pas été trouvée.
+
+      - scenario: Catégorie associée à des articles
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée est associée à un ou plusieurs articles.
+        lorsque:
+          - L'application demande la suppression de la catégorie.
+        alors:
+          - Aucune catégorie n'est supprimée.
+          - L'API indique que la catégorie est encore utilisée par des articles.
+
+      - scenario: Suppression sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la suppression d'une catégorie.
+        alors:
+          - Aucune catégorie n'est supprimée.
+          - L'API retourne une erreur d'authentification.
+
+      - scenario: Suppression sans autorisation
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé à un modérateur.
+        lorsque:
+          - L'application demande la suppression d'une catégorie.
+        alors:
+          - Aucune catégorie n'est supprimée.
+          - L'API retourne une erreur d'autorisation.

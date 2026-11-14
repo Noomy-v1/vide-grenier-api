@@ -1,0 +1,73 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # DELETE /quartiers/{quartierId} — SUPPRESSION (donnée de référence)
+  # ============================================================
+
+  - id: QUARTIERS-005
+    scenario_source: QUARTIERS-SC-005
+    titre: Retirer un quartier obsolète de la liste
+    labels: [quartiers, delete, recit-quartier]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux retirer un quartier qui n'est plus
+        pertinent afin de garder la liste des quartiers à jour.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux supprimer un quartier
+        existant afin de le retirer des données de référence disponibles.
+
+    criteres_acceptation:
+      - scenario: Suppression d'un quartier non utilisé
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé existe.
+          - Aucun article ni aucun profil utilisateur ne référence ce quartier.
+        lorsque:
+          - L'application demande la suppression du quartier.
+        alors:
+          - L'API supprime le quartier.
+
+      - scenario: Suppression d'un quartier encore référencé
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé existe.
+          - Au moins un article ou un profil utilisateur référence encore ce quartier.
+        lorsque:
+          - L'application demande la suppression du quartier.
+        alors:
+          - L'API refuse la suppression.
+          - L'API retourne une erreur indiquant que le quartier est encore utilisé.
+
+      - scenario: Suppression d'un quartier inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé n'existe pas.
+        lorsque:
+          - L'application demande la suppression du quartier.
+        alors:
+          - L'API indique que le quartier n'a pas été trouvé.
+
+      - scenario: Suppression sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la suppression d'un quartier.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.
+
+      - scenario: Suppression avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la suppression d'un quartier.
+        alors:
+          - Aucun quartier n'est supprimé.
+          - L'API retourne une erreur d'autorisation.

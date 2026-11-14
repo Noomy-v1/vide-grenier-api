@@ -1,0 +1,76 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # PATCH /quartiers/{quartierId} — MODIFICATION (donnée de référence)
+  # ============================================================
+
+  - id: QUARTIERS-004
+    scenario_source: QUARTIERS-SC-004
+    titre: Corriger les informations d'un quartier
+    labels: [quartiers, patch, recit-quartier]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux corriger le nom ou l'arrondissement
+        d'un quartier afin de garder les données de référence exactes pour
+        tous les membres qui s'en servent.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux modifier un quartier
+        existant afin d'enregistrer la correction demandée.
+
+    criteres_acceptation:
+      - scenario: Modification d'un quartier existant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé existe.
+          - Les informations à modifier sont valides.
+        lorsque:
+          - L'application demande la modification du quartier.
+        alors:
+          - L'API modifie le quartier.
+          - L'API retourne les informations mises à jour.
+          - Les articles et profils qui référencent ce quartier reflètent automatiquement la correction.
+
+      - scenario: Modification d'un quartier inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé n'existe pas.
+        lorsque:
+          - L'application demande la modification du quartier.
+        alors:
+          - L'API indique que le quartier n'a pas été trouvé.
+
+      - scenario: Modification sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la modification d'un quartier.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.
+
+      - scenario: Modification avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la modification d'un quartier.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'autorisation.
+
+      - scenario: Modification avec des données invalides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le quartier demandé existe.
+          - Les informations fournies sont invalides.
+        lorsque:
+          - L'application demande la modification du quartier.
+        alors:
+          - L'API refuse la modification.
+          - L'API retourne une erreur de validation.

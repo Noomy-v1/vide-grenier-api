@@ -1,0 +1,27 @@
+-- Langage de manipulation de données — jeu de données de départ.
+-- Réutilisé par les tests pour réinitialiser la base (voir init_test.sql).
+
+INSERT INTO quartier (nom, arrondissement) VALUES
+    ('Plateau-Mont-Royal', 'Le Plateau-Mont-Royal'),
+    ('Mile End', 'Le Plateau-Mont-Royal'),
+    ('Villeray', 'Villeray-Saint-Michel-Parc-Extension'),
+    ('Hochelaga', 'Mercier-Hochelaga-Maisonneuve');
+
+INSERT INTO categorie (nom, description) VALUES
+    ('Hauts', 'Chandails, chemises, t-shirts'),
+    ('Bas', 'Pantalons, jupes, shorts'),
+    ('Manteaux', 'Manteaux et vestes'),
+    ('Chaussures', 'Souliers, bottes, sandales'),
+    ('Accessoires', 'Sacs, bijoux, ceintures');
+
+INSERT INTO utilisateur (prenom, nom, courriel, telephone, adresse, bio, photo, quartier_id, role, solde_portefeuille) VALUES
+    ('Camille', 'Tremblay', 'camille.tremblay@exemple.com', '514-555-0101', NULL, 'Vends mes vêtements de seconde main', NULL, 1, 'membre', 42.50),
+    ('Mia', 'Nguyen', 'mia.nguyen@exemple.com', '514-555-0102', NULL, NULL, NULL, 2, 'membre', 0.00),
+    ('Emilio', 'Garcia', 'emilio.garcia@exemple.com', '514-555-0103', NULL, NULL, NULL, 3, 'membre', 15.00),
+    ('Admin', 'Modérateur', 'moderation@vide-grenier.local', NULL, NULL, NULL, NULL, NULL, 'moderateur', 0.00);
+
+INSERT INTO article (nom, description, marque, etat, couleur, taille, genre, prix, photos, categorie_id, quartier_id, vendeur_id, modes_livraison_offerts, statut) VALUES
+    ('Chandail en laine', 'Très bon état, porté quelques fois', 'Aritzia', 'bon', 'beige', 'M', 'femme', 25.00,
+     JSON_ARRAY('https://exemple.com/photos/1.jpg'), 1, 1, 1, JSON_ARRAY('ramassage', 'livraison'), 'disponible'),
+    ('Bottes d''hiver', 'Imperméables, taille unisexe', 'Sorel', 'excellent', 'noir', '9', 'unisexe', 60.00,
+     JSON_ARRAY('https://exemple.com/photos/2.jpg'), 4, 2, 2, JSON_ARRAY('ramassage'), 'disponible');

@@ -1,0 +1,122 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /commandes?... — RECHERCHE ET FILTRAGE
+  # ============================================================
+
+  - id: COMMANDES-007
+    scenario_source: COMMANDES-SC-001
+    titre: Filtrer ses commandes par statut
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux filtrer mes commandes selon leur statut
+        afin de retrouver rapidement celles qui sont en attente de paiement.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les commandes du membre
+        correspondant à un statut donné afin d'afficher une liste filtrée.
+    criteres_acceptation:
+      - scenario: Filtrage par statut
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le statut demandé est valide (en attente, payée ou annulée).
+        lorsque:
+          - L'application demande les commandes du membre ayant ce statut.
+        alors:
+          - L'API retourne uniquement les commandes de ce membre ayant le statut demandé.
+          - Chaque commande contient son identifiant, l'article commandé, sa date, son statut et son montant total.
+      - scenario: Statut invalide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le statut demandé ne fait pas partie des statuts existants.
+        lorsque:
+          - L'application demande les commandes ayant ce statut.
+        alors:
+          - L'API retourne une erreur décrivant le paramètre invalide.
+
+  - id: COMMANDES-008
+    scenario_source: COMMANDES-SC-003
+    titre: Filtrer toutes les commandes par statut et par période
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux filtrer les commandes selon leur statut
+        et leur période afin d'analyser les transactions du dernier mois.
+    utilisateur_systeme:
+      acteurs: [Interface d'administration]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir les commandes
+        correspondant à un statut et à une période donnés afin de présenter
+        au modérateur une vue ciblée des transactions.
+    criteres_acceptation:
+      - scenario: Filtrage par statut et par période
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - Le statut et la période demandés sont valides.
+        lorsque:
+          - L'interface demande les commandes correspondant à ces critères.
+        alors:
+          - L'API retourne les commandes de tous les utilisateurs correspondant aux critères.
+          - Chaque commande contient son identifiant, l'acheteur, l'article commandé, sa date, son statut et son montant total.
+      - scenario: Critères de filtrage invalides
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - Le statut est inexistant ou la date de début de la période est postérieure à sa date de fin.
+        lorsque:
+          - L'interface demande les commandes correspondant à ces critères.
+        alors:
+          - L'API retourne une erreur décrivant les paramètres invalides.
+      - scenario: Filtrage avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande les commandes de tous les utilisateurs selon ces critères.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+
+  - id: COMMANDES-009
+    scenario_source: COMMANDES-SC-004
+    titre: Rechercher les commandes d'un membre ou d'un article
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux rechercher les commandes liées à un membre
+        ou à un article afin de retrouver la commande visée par un signalement.
+    utilisateur_systeme:
+      acteurs: [Interface d'administration]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir les commandes associées
+        à un acheteur, à un vendeur ou à un article afin d'aider le modérateur
+        à cibler la commande concernée.
+    criteres_acceptation:
+      - scenario: Recherche par membre ou par article
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - L'identifiant de l'acheteur, du vendeur ou de l'article est fourni.
+        lorsque:
+          - L'interface recherche les commandes associées à cet identifiant.
+        alors:
+          - L'API retourne les commandes correspondant à la recherche.
+          - Chaque commande contient son identifiant, l'acheteur, le vendeur, l'article commandé, sa date et son statut.
+      - scenario: Aucun résultat
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - Aucune commande n'est associée à l'identifiant fourni.
+        lorsque:
+          - L'interface recherche les commandes associées à cet identifiant.
+        alors:
+          - L'API retourne une liste vide.
+      - scenario: Recherche avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application recherche les commandes d'un autre membre.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

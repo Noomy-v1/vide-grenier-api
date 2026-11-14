@@ -1,0 +1,130 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-001
+    scenario_source: ARTICLES-SC-001
+    titre: Consulter les articles disponibles
+    labels: [articles, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les articles disponibles
+        afin de trouver des articles qui m'intéressent.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux récupérer les articles disponibles
+        afin de les afficher au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation des articles disponibles
+        etant_donne: >
+          Un membre authentifié avec un jeton valide
+        lorsque: >
+          Le membre demande la liste des articles disponibles
+        alors: >
+          Le système retourne la liste des articles disponibles avec
+          leur identifiant, leur nom, leur prix, leur état et leurs photos.
+
+      - scenario: Aucun article disponible
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et aucun article disponible
+        lorsque: >
+          Le membre demande la liste des articles disponibles
+        alors: >
+          Le système retourne une liste vide.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande la liste des articles disponibles
+        alors: >
+          Le système refuse l'accès et retourne une erreur d'authentification.
+
+  - id: ARTICLES-002
+    scenario_source: ARTICLES-SC-004
+    titre: Consulter mes articles publiés
+    labels: [articles, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter mes articles publiés
+        afin de voir les articles présents dans ma garde-robe.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux récupérer les articles
+        du membre afin de les afficher dans sa garde-robe.
+
+    criteres_acceptation:
+      - scenario: Consultation de mes articles
+        etant_donne: >
+          Un membre authentifié avec un jeton valide ayant publié des articles
+        lorsque: >
+          Le membre demande à consulter ses articles
+        alors: >
+          Le système retourne la liste des articles appartenant au membre.
+
+      - scenario: Aucun article publié
+        etant_donne: >
+          Un membre authentifié avec un jeton valide n'ayant publié aucun article
+        lorsque: >
+          Le membre demande à consulter ses articles
+        alors: >
+          Le système retourne une liste vide.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande à consulter ses articles
+        alors: >
+          Le système refuse l'accès et retourne une erreur d'authentification.
+
+  - id: ARTICLES-003
+    scenario_source: ARTICLES-SC-001
+    titre: Consulter les articles d'une vendeuse
+    labels: [articles, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les articles d'une vendeuse
+        afin de voir les articles qu'elle propose.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux récupérer les articles
+        d'une vendeuse afin de les afficher sur son profil public.
+
+    criteres_acceptation:
+      - scenario: Consultation des articles d'une vendeuse
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et une vendeuse existante
+        lorsque: >
+          Le membre consulte le profil public de la vendeuse
+        alors: >
+          Le système retourne les articles disponibles de cette vendeuse.
+
+      - scenario: Vendeuse inexistante
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et une vendeuse inexistante
+        lorsque: >
+          Le membre demande à consulter les articles de cette vendeuse
+        alors: >
+          Le système ne retourne aucune ressource et indique que
+          la vendeuse est introuvable.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande à consulter les articles d'une vendeuse
+        alors: >
+          Le système refuse l'accès et retourne une erreur d'authentification.

@@ -1,0 +1,107 @@
+-- Langage de définition de données — API Vide Grenier
+-- Schéma dérivé du contrat openapi.yml et du diagramme de classes.
+-- Toutes les clés primaires sont des entiers auto-incrémentés (le contrat
+-- utilise `type: integer, format: int64` partout, pas des UUID).
+
+CREATE TABLE IF NOT EXISTS quartier (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    nom             VARCHAR(100) NOT NULL,
+    arrondissement  VARCHAR(100) NOT NULL,
+    UNIQUE KEY uq_quartier_nom (nom)
+);
+
+CREATE TABLE IF NOT EXISTS categorie (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    nom         VARCHAR(100) NOT NULL,
+    description TEXT NULL,
+    UNIQUE KEY uq_categorie_nom (nom)
+);
+
+CREATE TABLE IF NOT EXISTS utilisateur (
+    id                  INT AUTO_INCREMENT PRIMARY KEY,
+    prenom              VARCHAR(100) NOT NULL,
+    nom                 VARCHAR(100) NOT NULL,
+    courriel            VARCHAR(255) NOT NULL,
+    telephone           VARCHAR(30)  NULL,
+    adresse             VARCHAR(255) NULL,
+    bio                 TEXT         NULL,
+    photo               VARCHAR(500) NULL,
+    quartier_id         INT          NULL,
+    role                ENUM('membre', 'moderateur') NOT NULL DEFAULT 'membre',
+    solde_portefeuille  DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    UNIQUE KEY uq_utilisateur_courriel (courriel),
+    CONSTRAINT fk_utilisateur_quartier FOREIGN KEY (quartier_id)
+        REFERENCES quartier (id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS article (
+    id                       INT AUTO_INCREMENT PRIMARY KEY,
+    nom                      VARCHAR(150) NOT NULL,
+    description              TEXT NOT NULL,
+    marque                   VARCHAR(100) NOT NULL,
+    etat                     VARCHAR(50)  NOT NULL,
+    couleur                  VARCHAR(50)  NOT NULL,
+    taille                   VARCHAR(20)  NOT NULL,
+    genre                    VARCHAR(30)  NOT NULL,
+    prix                     DECIMAL(10, 2) NOT NULL,
+    photos                   JSON NOT NULL,
+    categorie_id             INT NOT NULL,
+    quartier_id              INT NOT NULL,
+    vendeur_id               INT NOT NULL,
+    modes_livraison_offerts  JSON NOT NULL,
+    statut                   ENUM('disponible', 'vendu', 'retire', 'suspendu')
+                             NOT NULL DEFAULT 'disponible',
+    CONSTRAINT fk_article_categorie FOREIGN KEY (categorie_id)
+        REFERENCES categorie (id),
+    CONSTRAINT fk_article_quartier FOREIGN KEY (quartier_id)
+        REFERENCES quartier (id),
+    CONSTRAINT fk_article_vendeur FOREIGN KEY (vendeur_id)
+        REFERENCES utilisateur (id)
+);
+
+CREATE TABLE IF NOT EXISTS favori (
+    id                         INT AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id             INT NOT NULL,
+    article_id                 INT NOT NULL,
+    notification_baisse_prix   BOOLEAN NOT NULL DEFAULT FALSE,
+    date_ajout                 DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_favori_utilisateur_article (utilisateur_id, article_id),
+    CONSTRAINT fk_favori_utilisateur FOREIGN KEY (utilisateur_id)
+        REFERENCES utilisateur (id) ON DELETE CASCADE,
+    CONSTRAINT fk_favori_article FOREIGN KEY (article_id)
+        REFERENCES article (id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS commande (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    article_id       INT NOT NULL,
+    acheteur_id      INT NOT NULL,
+    vendeur_id       INT NOT NULL,
+    date_creation    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut           ENUM('en_attente', 'payee', 'annulee') NOT NULL DEFAULT 'en_attente',
+    mode_livraison   ENUM('ramassage', 'livraison') NOT NULL,
+    prix_article     DECIMAL(10, 2) NOT NULL,
+    frais_livraison  DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    total            DECIMAL(10, 2) NOT NULL,
+    CONSTRAINT fk_commande_article FOREIGN KEY (article_id)
+        REFERENCES article (id),
+    CONSTRAINT fk_commande_acheteur FOREIGN KEY (acheteur_id)
+        REFERENCES utilisateur (id),
+    CONSTRAINT fk_commande_vendeur FOREIGN KEY (vendeur_id)
+        REFERENCES utilisateur (id)
+);
+
+CREATE TABLE IF NOT EXISTS mouvement_portefeuille (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id   INT NOT NULL,
+    commande_id      INT NULL,
+    type             ENUM('vente_creditee', 'depot', 'retrait', 'achat_debite', 'correction_moderateur')
+                     NOT NULL,
+    montant          DECIMAL(10, 2) NOT NULL,
+    date             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    statut           ENUM('en_attente', 'traite') NOT NULL DEFAULT 'traite',
+    CONSTRAINT fk_mouvement_utilisateur FOREIGN KEY (utilisateur_id)
+        REFERENCES utilisateur (id) ON DELETE CASCADE,
+    CONSTRAINT fk_mouvement_commande FOREIGN KEY (commande_id)
+        REFERENCES commande (id) ON DELETE SET NULL
+);

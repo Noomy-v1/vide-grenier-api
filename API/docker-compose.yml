@@ -1,0 +1,48 @@
+services:
+  api:
+    container_name: api_vide_grenier
+    build: .
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./app:/code/app
+    depends_on:
+      bd:
+        condition: service_healthy
+    command: fastapi dev app/main.py --host 0.0.0.0 --port 8080
+
+  bd:
+    container_name: bd_vide_grenier
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: ${BD_NOM}
+      MARIADB_USER: ${BD_UTILISATEUR}
+      MARIADB_PASSWORD: ${BD_MOT_DE_PASSE}
+    volumes:
+      - ./docker/bd:/docker-entrypoint-initdb.d:ro
+      - donnees_bd:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  tests:
+    build: .
+    profiles: ["tests"]
+    volumes:
+      - ./app:/code/app
+      - ./tests:/code/tests
+      - ./docker/bd:/code/docker/bd:ro
+    env_file: .env
+    environment:
+      BD_NOM: vide_grenier_test
+    depends_on:
+      bd:
+        condition: service_healthy
+    command: python -m pytest tests -v
+
+volumes:
+  donnees_bd:

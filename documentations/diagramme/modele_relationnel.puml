@@ -1,0 +1,177 @@
+@startuml
+title API Vide Grenier - Modèle relationnel des données
+
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 70
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowFontSize 11
+skinparam entity {
+  BackgroundColor #F6F9FD
+  BorderColor #185FA5
+  HeaderBackgroundColor #B5D4F4
+}
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #B8A44C
+}
+
+entity "quartier" as quartier {
+  * id : BIGINT <<PK>>
+  --
+  * nom : VARCHAR
+  * arrondissement : VARCHAR
+}
+
+entity "categorie" as categorie {
+  * id : BIGINT <<PK>>
+  --
+  * nom : VARCHAR <<UNIQUE>>
+  description : TEXT
+}
+
+entity "utilisateur" as utilisateur {
+  * id : BIGINT <<PK>>
+  --
+  * prenom : VARCHAR
+  * nom : VARCHAR
+  * courriel : VARCHAR <<UNIQUE>>
+  * role : VARCHAR
+  telephone : VARCHAR
+  adresse : VARCHAR
+  bio : TEXT
+  photo : VARCHAR (URI)
+  quartier_id : BIGINT <<FK>>
+}
+
+entity "portefeuille" as portefeuille {
+  * utilisateur_id : BIGINT <<PK, FK>>
+  --
+  * solde : DECIMAL(12,2)
+}
+
+entity "mouvement_portefeuille" as mouvement {
+  * id : BIGINT <<PK>>
+  --
+  * utilisateur_id : BIGINT <<FK>>
+  commande_id : BIGINT <<FK>>
+  * type : VARCHAR
+  * montant : DECIMAL(12,2)
+  * date : TIMESTAMP
+  statut : VARCHAR
+}
+
+entity "article" as article {
+  * id : BIGINT <<PK>>
+  --
+  * vendeur_id : BIGINT <<FK>>
+  * categorie_id : BIGINT <<FK>>
+  * quartier_id : BIGINT <<FK>>
+  * nom : VARCHAR
+  * description : TEXT
+  * marque : VARCHAR
+  * etat : VARCHAR
+  * couleur : VARCHAR
+  * taille : VARCHAR
+  * genre : VARCHAR
+  * prix : DECIMAL(12,2)
+  * statut : VARCHAR
+}
+
+entity "article_photo" as photo {
+  * article_id : BIGINT <<PK, FK>>
+  * ordre : INTEGER <<PK>>
+  --
+  * url : VARCHAR (URI)
+}
+
+entity "article_mode_livraison" as modeliv {
+  * article_id : BIGINT <<PK, FK>>
+  * mode_livraison : VARCHAR <<PK>>
+}
+
+entity "favori" as favori {
+  * id : BIGINT <<PK>>
+  --
+  * utilisateur_id : BIGINT <<FK>>
+  * article_id : BIGINT <<FK>>
+  * notification_baisse_prix : BOOLEAN
+  * date_ajout : TIMESTAMP
+}
+
+entity "commande" as commande {
+  * id : BIGINT <<PK>>
+  --
+  * article_id : BIGINT <<FK>>
+  * acheteur_id : BIGINT <<FK>>
+  * vendeur_id : BIGINT <<FK>>
+  * date_creation : TIMESTAMP
+  * statut : VARCHAR
+  * mode_livraison : VARCHAR
+  * prix_article : DECIMAL(12,2)
+  * frais_livraison : DECIMAL(12,2)
+  * total : DECIMAL(12,2)
+}
+
+' --- Relations (clé étrangère côté "plusieurs") ---
+quartier   |o--o{ utilisateur : quartier_id
+quartier   ||--o{ article     : quartier_id
+categorie  ||--o{ article     : categorie_id
+utilisateur ||--o{ article    : vendeur_id
+utilisateur ||--|| portefeuille : utilisateur_id
+portefeuille ||--o{ mouvement : utilisateur_id
+commande   |o--o{ mouvement   : commande_id
+article    ||--|{ photo       : article_id
+article    ||--|{ modeliv     : article_id
+utilisateur ||--o{ favori     : utilisateur_id
+article    ||--o{ favori      : article_id
+utilisateur ||--o{ commande   : acheteur_id
+utilisateur ||--o{ commande   : vendeur_id
+article    ||--o{ commande    : article_id
+
+note right of utilisateur
+  role IN ('membre', 'moderateur')
+end note
+
+note right of mouvement
+  type IN ('vente_creditee', 'depot', 'retrait',
+           'achat_debite', 'correction_moderateur')
+  statut IN ('en_attente', 'traite')
+  montant >= 0
+  commande_id NULL pour un dépôt ou un retrait
+end note
+
+note right of article
+  statut IN ('disponible', 'vendu', 'retire', 'suspendu')
+  prix >= 0
+end note
+
+note right of commande
+  statut IN ('en_attente', 'payee', 'annulee')
+  mode_livraison IN ('ramassage', 'livraison')
+  prix_article, frais_livraison, total >= 0
+end note
+
+note right of modeliv
+  mode_livraison IN ('ramassage', 'livraison')
+  Au moins une ligne par article
+end note
+
+note right of favori
+  UNIQUE (utilisateur_id, article_id)
+end note
+
+legend bottom
+  **Hypothèses de modélisation**
+  Tables dérivées des schémas OpenAPI ; * = colonne obligatoire (NOT NULL).
+  Les tableaux photos et modesLivraisonOfferts deviennent des tables d'association.
+  Montants en DECIMAL(12,2) ; le contrat utilise number/double.
+  Contraintes UNIQUE déduites des réponses 409 (courriel, catégorie, article déjà en favori).
+  Catégorie et quartier utilisés : suppression refusée (ON DELETE RESTRICT).
+  Colonne "ordre" de article_photo ajoutée pour conserver l'ordre du tableau.
+  Aucun mot de passe dans le contrat : aucune colonne prévue.
+end legend
+
+@enduml

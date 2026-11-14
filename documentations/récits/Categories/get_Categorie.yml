@@ -1,0 +1,96 @@
+version: "0.1"
+
+recits:
+  # ============================================================
+  # GET /categories — CONSULTATION
+  # ============================================================
+
+  - id: CATEGORIES-001
+    scenario_source: CATEGORIES-SC-001
+    titre: Consulter la liste des catégories
+    labels: [categories, get, recit-categorie]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter la liste des catégories
+        afin de trouver plus facilement les articles qui m'intéressent.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir la liste des catégories
+        afin de les afficher au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation de la liste des catégories
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande la liste des catégories.
+        alors:
+          - L'API retourne les catégories disponibles.
+          - Chaque catégorie contient son identifiant, son nom et sa description.
+
+      - scenario: Aucune catégorie disponible
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune catégorie n'existe dans le système.
+        lorsque:
+          - L'application demande la liste des catégories.
+        alors:
+          - L'API retourne une liste vide.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste des catégories.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.
+
+  - id: CATEGORIES-002
+    scenario_source: CATEGORIES-SC-001
+    titre: Consulter les détails d'une catégorie
+    labels: [categories, get, recit-categorie]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les informations d'une catégorie
+        afin de connaître les articles qui lui sont associés.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations
+        d'une catégorie afin de les afficher au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation d'une catégorie existante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La catégorie demandée existe.
+        lorsque:
+          - L'application demande les informations de la catégorie.
+        alors:
+          - L'API retourne les informations de la catégorie.
+          - La catégorie contient son identifiant, son nom et sa description.
+
+      - scenario: Catégorie inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La catégorie demandée n'existe pas.
+        lorsque:
+          - L'application demande les informations de la catégorie.
+        alors:
+          - L'API indique que la catégorie n'a pas été trouvée.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations d'une catégorie.
+        alors:
+          - L'API retourne une erreur d'authentification.

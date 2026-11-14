@@ -1,0 +1,49 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-006
+    scenario_source: ARTICLES-SC-003
+    titre: Publier un article
+    labels: [articles, post, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux publier un article
+        afin de le mettre en vente sur Vide Grenier.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux envoyer les informations
+        d'un nouvel article afin de l'enregistrer et de le mettre en vente.
+
+    criteres_acceptation:
+      - scenario: Publication d'un article valide
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et des informations
+          obligatoires valides
+        lorsque: >
+          Le membre demande la publication de l'article
+        alors: >
+          Le système crée l'article, lui attribue un identifiant unique,
+          l'associe au membre et retourne les informations de l'article créé.
+
+      - scenario: Publication avec des données invalides
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et des informations
+          obligatoires manquantes ou invalides
+        lorsque: >
+          Le membre demande la publication de l'article
+        alors: >
+          Le système ne crée pas l'article et retourne une erreur
+          indiquant que les données sont invalides.
+
+      - scenario: Publication sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande la publication d'un article
+        alors: >
+          Le système ne crée pas l'article et retourne
+          une erreur d'authentification.

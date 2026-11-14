@@ -1,0 +1,110 @@
+@startuml
+!pragma layout smetana
+title Diagramme de classes – API Vide Grenier
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 10
+
+skinparam class {
+    BackgroundColor #E8F4FC
+    BorderColor #245B87
+    ArrowColor #6A3286
+}
+
+class Utilisateur {
+  +id : int
+  --
+  prenom : string
+  nom : string
+  courriel : string
+  telephone : string
+  adresse : string
+  bio : string
+  photo : string
+  role : membre | moderateur
+  solde_portefeuille : decimal
+  #quartier_id : int
+}
+
+class Article {
+  +id : int
+  --
+  nom : string
+  description : string
+  marque : string
+  etat : string
+  couleur : string
+  taille : string
+  genre : string
+  prix : decimal
+  photos : json
+  modes_livraison_offerts : json
+  statut : disponible | vendu | retire | suspendu
+  #categorie_id : int
+  #quartier_id : int
+  #vendeur_id : int
+}
+
+class Categorie {
+  +id : int
+  --
+  nom : string
+  description : string
+}
+
+class Quartier {
+  +id : int
+  --
+  nom : string
+  arrondissement : string
+}
+
+class Favori {
+  +id : int
+  --
+  notification_baisse_prix : boolean
+  date_ajout : datetime
+  #utilisateur_id : int
+  #article_id : int
+}
+
+class Commande {
+  +id : int
+  --
+  date_creation : datetime
+  statut : en_attente | payee | annulee
+  mode_livraison : ramassage | livraison
+  prix_article : decimal
+  frais_livraison : decimal
+  total : decimal
+  #article_id : int
+  #acheteur_id : int
+  #vendeur_id : int
+}
+
+class Portefeuille <<mouvement_portefeuille>> {
+  +id : int
+  --
+  type : vente_creditee | depot | retrait | achat_debite | correction_moderateur
+  montant : decimal
+  date : datetime
+  statut : en_attente | traite
+  #utilisateur_id : int
+  #commande_id : int
+}
+
+Utilisateur "1" -- "0..*" Article : vend >
+Utilisateur "1" -- "0..*" Favori : ajoute >
+Article "1" -- "0..*" Favori : est aimé par >
+Utilisateur "1" -- "0..*" Commande : achète >
+Utilisateur "1" -- "0..*" Commande : vend (vendeur) >
+Article "1" -- "0..*" Commande : concerne >
+Utilisateur "1" -- "0..*" Portefeuille : possède >
+Commande "0..1" -- "0..*" Portefeuille : génère (vente créditée, achat débité) >
+Article "0..*" -- "1" Categorie : appartient à >
+Article "0..*" -- "1" Quartier : ramassage à >
+Utilisateur "0..*" -- "0..1" Quartier : habite >
+
+@enduml

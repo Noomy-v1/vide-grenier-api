@@ -1,0 +1,56 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-005
+    scenario_source: ARTICLES-SC-001
+    titre: Rechercher et filtrer les articles
+    labels: [articles, get, parametre, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux rechercher, filtrer et trier les articles
+        afin de trouver plus facilement les articles qui m'intéressent.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux envoyer des paramètres
+        de recherche, de filtre ou de tri afin d'afficher les articles
+        correspondant aux critères du membre.
+
+    criteres_acceptation:
+      - scenario: Filtrage des articles
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et des articles disponibles
+        lorsque: >
+          Le membre applique un ou plusieurs filtres comme la catégorie,
+          la couleur, la taille, la marque ou le genre
+        alors: >
+          Le système retourne uniquement les articles correspondant
+          aux critères sélectionnés.
+
+      - scenario: Tri des articles par prix
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et des articles disponibles
+        lorsque: >
+          Le membre demande de trier les articles par prix
+        alors: >
+          Le système retourne les articles dans l'ordre de prix demandé.
+
+      - scenario: Aucun article correspondant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide
+        lorsque: >
+          Le membre effectue une recherche ou applique des filtres
+          auxquels aucun article ne correspond
+        alors: >
+          Le système retourne une liste vide.
+
+      - scenario: Recherche sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre effectue une recherche, un filtre ou un tri
+        alors: >
+          Le système refuse l'accès et retourne une erreur d'authentification.

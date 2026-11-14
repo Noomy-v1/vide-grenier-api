@@ -1,0 +1,48 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-004
+    scenario_source: ARTICLES-SC-002
+    titre: Consulter les détails d'un article
+    labels: [articles, get, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les détails d'un article
+        afin d'obtenir les informations nécessaires avant de l'acheter.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux récupérer les détails
+        d'un article afin de les afficher au membre.
+
+    criteres_acceptation:
+      - scenario: Consultation d'un article existant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article existant
+        lorsque: >
+          Le membre demande à consulter les détails de l'article
+        alors: >
+          Le système retourne les informations de l'article, notamment
+          son nom, sa marque, son état, sa couleur, sa taille, son genre,
+          sa description, son prix, son type de livraison, son statut
+          et ses photos.
+
+      - scenario: Article inexistant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article inexistant
+        lorsque: >
+          Le membre demande à consulter les détails de l'article
+        alors: >
+          Le système ne retourne aucune ressource et indique que
+          l'article est introuvable.
+
+      - scenario: Consultation sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande à consulter les détails d'un article
+        alors: >
+          Le système refuse l'accès et retourne une erreur d'authentification.

@@ -1,0 +1,74 @@
+
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # POST /categories — CRÉATION
+  # ============================================================
+
+  - id: CATEGORIES-003
+    scenario_source: CATEGORIES-SC-002
+    titre: Créer une catégorie
+    labels: [categories, post, recit-categorie]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux créer une catégorie
+        afin d'organiser les articles de la plateforme.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux créer une catégorie
+        afin qu'elle puisse être utilisée pour classer les articles.
+
+    criteres_acceptation:
+      - scenario: Création d'une catégorie
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le nom de la catégorie est valide.
+        lorsque:
+          - L'application demande la création de la catégorie.
+        alors:
+          - La catégorie est créée.
+          - L'API retourne la catégorie créée.
+
+      - scenario: Catégorie déjà existante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Une catégorie portant déjà ce nom existe.
+        lorsque:
+          - L'application demande la création de la catégorie.
+        alors:
+          - Aucune catégorie n'est créée.
+          - L'API indique que la catégorie existe déjà.
+
+      - scenario: Données de création invalides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Le nom fourni est manquant ou invalide.
+        lorsque:
+          - L'application demande la création d'une catégorie.
+        alors:
+          - Aucune catégorie n'est créée.
+          - L'API retourne une erreur décrivant les données invalides.
+
+      - scenario: Création sans autorisation
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé à un modérateur.
+        lorsque:
+          - L'application demande la création d'une catégorie.
+        alors:
+          - La catégorie n'est pas créée.
+          - L'API retourne une erreur d'autorisation.
+
+      - scenario: Création sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la création d'une catégorie.
+        alors:
+          - La catégorie n'est pas créée.
+          - L'API retourne une erreur d'authentification.

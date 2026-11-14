@@ -1,0 +1,50 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /quartiers — CONSULTATION
+  # ============================================================
+  # Note : le récit "Consulter les détails d'un quartier" (GET
+  # /quartiers/{quartierId}) a été retiré — un quartier n'a que 3 champs
+  # (id, nom, arrondissement), tous déjà présents dans la liste, et aucun
+  # écran de l'app n'affiche un quartier seul. L'exigence minimale d'une
+  # opération GET par collection reste couverte par la liste ci-dessous.
+  # ============================================================
+
+  - id: QUARTIERS-001
+    scenario_source: QUARTIERS-SC-001
+    titre: Consulter la liste des quartiers
+    labels: [quartiers, get, recit-quartier]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter la liste des quartiers afin de
+        pouvoir filtrer les articles par quartier ou choisir mon quartier de
+        ramassage lorsque je publie un article.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir la liste des quartiers
+        afin de peupler le menu déroulant utilisé pour le filtre d'articles
+        et pour le formulaire de publication d'un article.
+
+    criteres_acceptation:
+      - scenario: Consultation de la liste des quartiers
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande la liste des quartiers.
+        alors:
+          - L'API retourne les quartiers disponibles.
+
+      - scenario: Consultation de la liste sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste des quartiers.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.

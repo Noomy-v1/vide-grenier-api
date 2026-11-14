@@ -1,0 +1,148 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # UTILISATEURS — CONSULTATION D'UN UTILISATEUR
+  # ============================================================
+
+  - id: UTILISATEURS-004
+    scenario_source: UTILISATEURS-SC-002
+    titre: Consulter les détails publics d'un utilisateur
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter les détails publics d'un utilisateur
+        afin de savoir si je peux lui faire confiance avant d'acheter un article.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations publiques
+        d'un utilisateur afin de les présenter au membre.
+    criteres_acceptation:
+      - scenario: Consultation d'un utilisateur existant
+        etant_donne:
+          - Un utilisateur correspondant à l'identifiant demandé existe.
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API retourne les informations publiques de l'utilisateur.
+          - Les informations permettent de connaître son identifiant, son prénom, sa photo, son quartier et sa bio.
+      - scenario: Consultation d'un utilisateur inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun utilisateur ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API indique que l'utilisateur demandé n'a pas été trouvé.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations publiques d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide dont le rôle n'autorise pas cette consultation.
+        lorsque:
+          - L'application demande les informations publiques d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+
+  - id: UTILISATEURS-005
+    scenario_source: UTILISATEURS-SC-003
+    titre: Consulter le dossier complet d'un utilisateur
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux consulter le dossier complet d'un utilisateur
+        afin de traiter un signalement le concernant.
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir les informations complètes
+        d'un utilisateur afin de permettre au modérateur de statuer sur un signalement.
+    criteres_acceptation:
+      - scenario: Consultation complète d'un utilisateur existant
+        etant_donne:
+          - Un utilisateur correspondant à l'identifiant demandé existe.
+          - L'application dispose d'un jeton valide associé à un modérateur.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API retourne les informations complètes de l'utilisateur.
+          - Les informations permettent de connaître son identifiant, son prénom, son nom, son courriel, son téléphone, son adresse, sa bio, son rôle et son solde de portefeuille.
+      - scenario: Utilisateur inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Aucun utilisateur ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API indique que l'utilisateur demandé n'a pas été trouvé.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande le dossier complet d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande le dossier complet d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+
+  - id: UTILISATEURS-006
+    scenario_source: UTILISATEURS-SC-004
+    titre: Consulter un utilisateur pour diagnostiquer un problème de compte
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Agent de support technique
+      recit: >
+        En tant qu'agent de support technique, je veux consulter le compte d'un utilisateur précis
+        afin d'aider un utilisateur qui signale un problème avec son profil ou son portefeuille.
+    utilisateur_systeme:
+      acteurs: [Application du support technique]
+      recit: >
+        En tant qu'application du support technique, je veux obtenir les informations
+        d'un utilisateur afin de fournir à l'agent les données nécessaires au diagnostic du problème.
+    criteres_acceptation:
+      - scenario: Consultation d'un utilisateur par le support technique
+        etant_donne:
+          - Un utilisateur correspondant à l'identifiant demandé existe.
+          - L'application du support technique dispose d'un jeton valide associé à un agent de support technique.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API retourne les informations de l'utilisateur accessibles au support technique.
+          - Les informations permettent de connaître son identifiant, son prénom, son nom, son courriel, son rôle et son solde de portefeuille.
+      - scenario: Utilisateur inexistant
+        etant_donne:
+          - L'application du support technique dispose d'un jeton valide associé à un agent de support technique.
+          - Aucun utilisateur ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cet utilisateur.
+        alors:
+          - L'API indique que l'utilisateur demandé n'a pas été trouvé.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application du support technique ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle support_technique.
+        lorsque:
+          - L'application demande les informations réservées au support technique.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

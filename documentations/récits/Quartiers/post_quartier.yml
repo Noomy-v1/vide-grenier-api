@@ -1,0 +1,76 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # POST /quartiers — CRÉATION (gestion des données de référence)
+  # ============================================================
+
+  - id: QUARTIERS-003
+    scenario_source: QUARTIERS-SC-003
+    titre: Ajouter un nouveau quartier à la liste
+    labels: [quartiers, post, recit-quartier]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux ajouter un nouveau quartier à la liste
+        afin que la plateforme puisse couvrir un secteur de Montréal qui n'y
+        figure pas encore.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux créer un quartier
+        afin de l'ajouter aux données de référence disponibles pour les
+        articles et les profils des membres.
+
+    criteres_acceptation:
+      - scenario: Création d'un quartier avec des données valides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Les informations fournies pour le quartier sont valides.
+        lorsque:
+          - L'application demande la création du quartier.
+        alors:
+          - L'API crée le quartier.
+          - L'API retourne les informations du quartier créé.
+
+      - scenario: Création sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+          - Les informations fournies pour le quartier sont valides.
+        lorsque:
+          - L'application demande la création du quartier.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.
+
+      - scenario: Création avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la création d'un quartier.
+        alors:
+          - Aucun quartier n'est créé.
+          - L'API retourne une erreur d'autorisation.
+
+      - scenario: Création d'un quartier avec des données invalides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Les informations fournies pour le quartier sont invalides.
+        lorsque:
+          - L'application demande la création du quartier.
+        alors:
+          - L'API refuse la création du quartier.
+          - L'API retourne une erreur de validation.
+
+      - scenario: Création d'un quartier avec des informations obligatoires manquantes
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Une ou plusieurs informations obligatoires du quartier sont absentes.
+        lorsque:
+          - L'application demande la création du quartier.
+        alors:
+          - L'API refuse la création du quartier.
+          - L'API retourne une erreur de validation.

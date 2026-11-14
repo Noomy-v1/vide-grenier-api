@@ -1,0 +1,159 @@
+version: "0.1"
+
+scenarios:
+
+
+  # ============================================================
+  # QUARTIERS — CONSULTATION
+  # ============================================================
+
+  - id: QUARTIERS-SC-001
+    titre: Consulter les quartiers disponibles
+    contexte: >
+      Un membre souhaite consulter les quartiers disponibles
+      afin de faciliter la recherche et la localisation des articles.
+    situations:
+      - Il consulte la liste des quartiers disponibles.
+      - Il consulte les informations d'un quartier précis.
+
+
+  # ============================================================
+  # QUARTIERS — RECHERCHE
+  # ============================================================
+
+  - id: QUARTIERS-SC-002
+    titre: Rechercher un quartier
+    contexte: >
+      Un membre souhaite trouver rapidement un quartier
+      parmi les quartiers disponibles sur la plateforme.
+    situations:
+      - Il recherche un quartier par son nom.
+      - Il trouve un quartier correspondant à sa recherche.
+      - Aucun quartier ne correspond à sa recherche.
+      - Il effectue une recherche avec un nom partiel.
+      - Il effectue une recherche sans saisir de terme.
+
+
+  # ============================================================
+  # QUARTIERS — CRÉATION
+  # ============================================================
+
+  - id: QUARTIERS-SC-003
+    titre: Créer un quartier
+    contexte: >
+      Un modérateur doit ajouter un nouveau quartier afin de
+      permettre sa sélection et son utilisation sur la plateforme.
+    situations:
+      - Il crée un quartier avec des informations valides.
+      - Il tente de créer un quartier sans fournir toutes les informations requises.
+      - Il tente de créer un quartier avec des informations invalides.
+      - Il tente de créer un quartier qui existe déjà.
+
+
+  # ============================================================
+  # QUARTIERS — MODIFICATION
+  # ============================================================
+
+  - id: QUARTIERS-SC-004
+    titre: Modifier un quartier
+    contexte: >
+      Un modérateur doit mettre à jour les informations
+      d'un quartier existant.
+    situations:
+      - Il modifie les informations d'un quartier avec des données valides.
+      - Il tente de modifier un quartier sans fournir toutes les informations requises.
+      - Il tente de modifier un quartier avec des informations invalides.
+      - Il tente de modifier un quartier qui n'existe pas.
+
+
+  # ============================================================
+  # QUARTIERS — SUPPRESSION
+  # ============================================================
+
+  - id: QUARTIERS-SC-005
+    titre: Supprimer un quartier
+    contexte: >
+      Un modérateur souhaite supprimer un quartier qui
+      n'est plus nécessaire sur la plateforme.
+    situations:
+      - Il supprime un quartier existant.
+      - Il tente de supprimer un quartier qui n'existe pas.
+      - Il tente de supprimer un quartier associé à des articles.
+      - Il annule la suppression d'un quartier.
+
+
+  # ============================================================
+  # QUARTIERS — VALIDATION DES DONNÉES
+  # ============================================================
+
+  - id: QUARTIERS-SC-006
+    titre: Valider les informations d'un quartier
+    contexte: >
+      La plateforme doit vérifier que les informations saisies
+      pour un quartier respectent les règles prévues.
+    situations:
+      - Le nom du quartier est valide.
+      - Le nom du quartier est vide.
+      - Le nom du quartier contient une valeur invalide.
+      - Un quartier porte déjà le même nom.
+
+
+  # ============================================================
+  # QUARTIERS — QUARTIER INEXISTANT
+  # ============================================================
+
+  - id: QUARTIERS-SC-007
+    titre: Consulter un quartier inexistant
+    contexte: >
+      Un membre ou un modérateur tente d'accéder à un quartier
+      qui n'existe pas sur la plateforme.
+    situations:
+      - Il demande les informations d'un quartier inexistant.
+      - La plateforme indique que le quartier n'existe pas.
+
+
+  # ============================================================
+  # QUARTIERS — GESTION DES ARTICLES ASSOCIÉS
+  # ============================================================
+
+  - id: QUARTIERS-SC-008
+    titre: Gérer un quartier associé à des articles
+    contexte: >
+      Un modérateur souhaite modifier ou supprimer un quartier
+      qui est actuellement associé à des articles.
+    situations:
+      - Il consulte un quartier associé à des articles.
+      - Il modifie un quartier associé à des articles.
+      - Il tente de supprimer un quartier associé à des articles.
+      - La plateforme empêche la suppression si le quartier est encore utilisé.
+
+
+  # ============================================================
+  # QUARTIERS — GESTION DES ACCÈS
+  # ============================================================
+
+  - id: QUARTIERS-SC-009
+    titre: Gérer les quartiers selon le rôle de l'utilisateur
+    contexte: >
+      La plateforme doit limiter les opérations sur les quartiers
+      selon les droits de l'utilisateur.
+    situations:
+      - Un membre consulte les quartiers disponibles.
+      - Un membre tente de créer un quartier.
+      - Un membre tente de modifier un quartier.
+      - Un membre tente de supprimer un quartier.
+      - Un modérateur effectue une opération de gestion autorisée.
+
+
+  # ============================================================
+  # QUARTIERS — LISTE VIDE
+  # ============================================================
+
+  - id: QUARTIERS-SC-010
+    titre: Consulter une liste de quartiers vide
+    contexte: >
+      Un membre consulte les quartiers alors qu'aucun quartier
+      n'est actuellement disponible sur la plateforme.
+    situations:
+      - Il consulte la liste des quartiers.
+      - La plateforme indique qu'aucun quartier n'est disponible.

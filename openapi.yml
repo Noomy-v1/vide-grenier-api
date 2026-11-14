@@ -1,0 +1,1847 @@
+openapi: 3.0.3
+
+info:
+  title: API Vide Grenier
+  version: 1.0.0
+  description: |
+    API REST pour une plateforme de vente de vêtements de seconde main
+    entre particuliers à Montréal.
+
+servers:
+  - url: http://localhost:8080/api
+    description: Serveur local de développement
+
+tags:
+  - name: Utilisateurs
+  - name: Articles
+  - name: Categories
+  - name: Quartiers
+  - name: Favoris
+  - name: Commandes
+  - name: Portefeuilles
+
+security:
+  - bearerAuth: []
+
+paths:
+  /utilisateurs:
+    get:
+      tags:
+        - Utilisateurs
+      summary: Consulter les utilisateurs
+      description: >
+        Un modérateur a accès à la recherche complète (nom/courriel, rôle,
+        informations de modération). Un membre peut uniquement filtrer les
+        vendeurs par quartier ; il reçoit alors une vue publique limitée
+        (sans courriel, téléphone, adresse ni solde). Les paramètres
+        `recherche` et `role` sont réservés au modérateur : une recherche
+        libre par nom sur l'ensemble des utilisateurs ne doit pas être
+        accessible à un membre. Pour un membre, `quartierId` est obligatoire.
+      parameters:
+        - name: recherche
+          in: query
+          required: false
+          description: Réservé au modérateur.
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          description: Réservé au modérateur.
+          schema:
+            type: string
+            enum:
+              - membre
+              - moderateur
+        - name: quartierId
+          in: query
+          required: false
+          description: >
+            Filtre les vendeurs d'un quartier donné. Utilisable par tout
+            utilisateur authentifié.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: >
+            Liste des utilisateurs. Un modérateur reçoit la vue complète
+            (UtilisateurModeration) ; un membre reçoit uniquement la vue
+            publique (UtilisateurPublic) des vendeurs correspondants à
+            `quartierId`.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  anyOf:
+                    - $ref: "#/components/schemas/UtilisateurModeration"
+                    - $ref: "#/components/schemas/UtilisateurPublic"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          description: >
+            Un membre a tenté d'utiliser le paramètre "recherche" ou "role",
+            réservés au modérateur.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    post:
+      tags:
+        - Utilisateurs
+      summary: Créer un utilisateur
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UtilisateurCreation"
+      responses:
+        "201":
+          description: Utilisateur créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UtilisateurComplet"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "409":
+          description: Courriel déjà utilisé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /utilisateurs/{utilisateurId}:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Utilisateurs
+      summary: Consulter un utilisateur
+      description: >
+        Un membre reçoit la vue publique (UtilisateurPublic). Un modérateur
+        reçoit la vue complète (UtilisateurModeration).
+      responses:
+        "200":
+          description: >
+            Utilisateur. UtilisateurPublic pour un membre, UtilisateurModeration
+            pour un modérateur.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/UtilisateurPublic"
+                  - $ref: "#/components/schemas/UtilisateurModeration"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          $ref: "#/components/responses/UtilisateurIntrouvable"
+
+    patch:
+      tags:
+        - Utilisateurs
+      summary: Modifier un utilisateur
+      description: Seul l’utilisateur peut modifier son propre profil.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UtilisateurModification"
+      responses:
+        "200":
+          description: Utilisateur modifié
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UtilisateurComplet"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          $ref: "#/components/responses/UtilisateurIntrouvable"
+
+    delete:
+      tags:
+        - Utilisateurs
+      summary: Supprimer un utilisateur
+      description: >
+        Un utilisateur peut supprimer son propre compte. Un modérateur peut
+        supprimer le compte de n'importe quel utilisateur.
+      responses:
+        "204":
+          description: Utilisateur supprimé
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          $ref: "#/components/responses/UtilisateurIntrouvable"
+
+  /articles:
+    get:
+      tags:
+        - Articles
+      summary: Rechercher les articles
+      description: >
+        Pour consulter les articles d'un vendeur précis, utiliser
+        GET /utilisateurs/{utilisateurId}/articles.
+      parameters:
+        - name: categorieId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: couleur
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: taille
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: marque
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: genre
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: quartierId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: tri
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - prix_asc
+              - prix_desc
+      responses:
+        "200":
+          description: Liste des articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+    post:
+      tags:
+        - Articles
+      summary: Publier un article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleCreation"
+      responses:
+        "201":
+          description: Article créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+
+  /articles/{articleId}:
+    parameters:
+      - name: articleId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Articles
+      summary: Consulter un article
+      responses:
+        "200":
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    patch:
+      tags:
+        - Articles
+      summary: Modifier un article
+      description: Seul le propriétaire de l'article peut le modifier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleModification"
+      responses:
+        "200":
+          description: Article modifié
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    delete:
+      tags:
+        - Articles
+      summary: Supprimer un article
+      description: Seul le propriétaire de l’article peut le supprimer.
+      responses:
+        "204":
+          description: Article supprimé
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /articles/{articleId}/moderation:
+    parameters:
+      - name: articleId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    patch:
+      tags:
+        - Articles
+      summary: Modérer un article
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleModeration"
+      responses:
+        "200":
+          description: Article modéré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /utilisateurs/{utilisateurId}/articles:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Articles
+      summary: Consulter les articles d'un vendeur
+      responses:
+        "200":
+          description: Articles du vendeur
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          $ref: "#/components/responses/UtilisateurIntrouvable"
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Consulter les catégories
+      responses:
+        "200":
+          description: Liste des catégories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Categorie"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+    post:
+      tags:
+        - Categories
+      summary: Créer une catégorie
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategorieCreation"
+      responses:
+        "201":
+          description: Catégorie créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categorie"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "409":
+          description: Catégorie déjà existante
+
+  /categories/{categorieId}:
+    parameters:
+      - name: categorieId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Categories
+      summary: Consulter une catégorie
+      responses:
+        "200":
+          description: Catégorie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categorie"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          description: Catégorie introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    patch:
+      tags:
+        - Categories
+      summary: Modifier une catégorie
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategorieModification"
+      responses:
+        "200":
+          description: Catégorie modifiée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Categorie"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Catégorie introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Nom déjà utilisé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    delete:
+      tags:
+        - Categories
+      summary: Supprimer une catégorie
+      description: Réservé au modérateur.
+      responses:
+        "204":
+          description: Catégorie supprimée
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Catégorie introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Catégorie utilisée par des articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /quartiers:
+    get:
+      tags:
+        - Quartiers
+      summary: Consulter les quartiers
+      parameters:
+        - name: recherche
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: arrondissement
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Liste des quartiers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quartier"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+    post:
+      tags:
+        - Quartiers
+      summary: Créer un quartier
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuartierCreation"
+      responses:
+        "201":
+          description: Quartier créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quartier"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "409":
+          description: Quartier déjà existant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /quartiers/{quartierId}:
+    parameters:
+      - name: quartierId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Quartiers
+      summary: Consulter un quartier
+      responses:
+        "200":
+          description: Quartier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quartier"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          description: Quartier introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    patch:
+      tags:
+        - Quartiers
+      summary: Modifier un quartier
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuartierModification"
+      responses:
+        "200":
+          description: Quartier modifié
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quartier"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Quartier introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Quartier déjà existant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    delete:
+      tags:
+        - Quartiers
+      summary: Supprimer un quartier
+      description: Réservé au modérateur.
+      responses:
+        "204":
+          description: Quartier supprimé
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Quartier introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Quartier utilisé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /utilisateurs/{utilisateurId}/favoris:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Favoris
+      summary: Consulter les favoris d'un utilisateur
+      parameters:
+        - name: articleId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Liste des favoris
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Favori"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+    post:
+      tags:
+        - Favoris
+      summary: Ajouter un favori
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriCreation"
+      responses:
+        "201":
+          description: Favori créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favori"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Article déjà dans les favoris
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /favoris/{favoriId}:
+    parameters:
+      - name: favoriId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    patch:
+      tags:
+        - Favoris
+      summary: Modifier un favori
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoriModification"
+      responses:
+        "200":
+          description: Favori modifié
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Favori"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Favori introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    delete:
+      tags:
+        - Favoris
+      summary: Supprimer un favori
+      responses:
+        "204":
+          description: Favori supprimé
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Favori introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /commandes:
+    get:
+      tags:
+        - Commandes
+      summary: Consulter les commandes
+      description: >
+        Un membre consulte uniquement les commandes dont il est acheteur ou vendeur.
+        Le modérateur peut consulter toutes les commandes.
+      parameters:
+        - name: statut
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - en_attente
+              - payee
+              - annulee
+        - name: acheteurId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: vendeurId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: articleId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: dateDebut
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: dateFin
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Liste des commandes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Commande"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+
+    post:
+      tags:
+        - Commandes
+      summary: Créer une commande
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandeCreation"
+      responses:
+        "201":
+          description: Commande créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Commande"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "404":
+          description: Article introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Article indisponible
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /commandes/{commandeId}:
+    parameters:
+      - name: commandeId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Commandes
+      summary: Consulter une commande
+      description: Réservé à l’acheteur, au vendeur ou au modérateur.
+      responses:
+        "200":
+          description: Commande
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Commande"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Commande introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    patch:
+      tags:
+        - Commandes
+      summary: Modifier une commande
+      description: >
+        La commande ne peut passer de en_attente à payee ou annulee que selon
+        les règles métier définies par le serveur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommandeModification"
+      responses:
+        "200":
+          description: Commande modifiée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Commande"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Commande introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Opération impossible
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /utilisateurs/{utilisateurId}/portefeuille:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Portefeuilles
+      summary: Consulter le portefeuille d'un utilisateur
+      responses:
+        "200":
+          description: Portefeuille
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portefeuille"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+  /utilisateurs/{utilisateurId}/portefeuille/mouvements:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    get:
+      tags:
+        - Portefeuilles
+      summary: Consulter les mouvements du portefeuille d'un utilisateur
+      parameters:
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - vente_creditee
+              - depot
+              - retrait
+              - achat_debite
+              - correction_moderateur
+      responses:
+        "200":
+          description: Liste des mouvements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MouvementPortefeuille"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+
+    post:
+      tags:
+        - Portefeuilles
+      summary: Créer un mouvement
+      description: >
+        Le membre peut demander uniquement un dépôt ou un retrait. Les mouvements
+        liés aux achats et ventes sont créés par le serveur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MouvementPortefeuilleCreation"
+      responses:
+        "201":
+          description: Mouvement créé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MouvementPortefeuille"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "409":
+          description: Solde insuffisant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+  /utilisateurs/{utilisateurId}/portefeuille/mouvements/{mouvementId}:
+    parameters:
+      - name: utilisateurId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: mouvementId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+
+    delete:
+      tags:
+        - Portefeuilles
+      summary: Annuler un retrait
+      responses:
+        "204":
+          description: Retrait annulé
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Mouvement introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Mouvement impossible à annuler
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+    patch:
+      tags:
+        - Portefeuilles
+      summary: Corriger un mouvement
+      description: Réservé au modérateur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MouvementPortefeuilleModification"
+      responses:
+        "200":
+          description: Mouvement corrigé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MouvementPortefeuille"
+        "400":
+          $ref: "#/components/responses/RequeteInvalide"
+        "401":
+          $ref: "#/components/responses/NonAuthentifie"
+        "403":
+          $ref: "#/components/responses/AccesInterdit"
+        "404":
+          description: Mouvement introuvable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UtilisateurPublic:
+      type: object
+      required:
+        - id
+        - prenom
+      properties:
+        id:
+          type: integer
+          format: int64
+        prenom:
+          type: string
+        photo:
+          type: string
+          format: uri
+        quartier:
+          $ref: "#/components/schemas/Quartier"
+        bio:
+          type: string
+
+    UtilisateurModeration:
+      type: object
+      required:
+        - id
+        - prenom
+        - nom
+        - courriel
+        - role
+      properties:
+        id:
+          type: integer
+          format: int64
+        prenom:
+          type: string
+        nom:
+          type: string
+        courriel:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - membre
+            - moderateur
+        telephone:
+          type: string
+        adresse:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: string
+          format: uri
+        quartier:
+          $ref: "#/components/schemas/Quartier"
+        soldePortefeuille:
+          type: number
+          format: double
+          minimum: 0
+
+    UtilisateurComplet:
+      type: object
+      required:
+        - id
+        - prenom
+        - nom
+        - courriel
+        - role
+      properties:
+        id:
+          type: integer
+          format: int64
+        prenom:
+          type: string
+        nom:
+          type: string
+        courriel:
+          type: string
+          format: email
+        telephone:
+          type: string
+        adresse:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: string
+          format: uri
+        quartier:
+          $ref: "#/components/schemas/Quartier"
+        role:
+          type: string
+          enum:
+            - membre
+            - moderateur
+        soldePortefeuille:
+          type: number
+          format: double
+          minimum: 0
+
+    UtilisateurCreation:
+      type: object
+      required:
+        - prenom
+        - nom
+        - courriel
+      properties:
+        prenom:
+          type: string
+          minLength: 1
+        nom:
+          type: string
+          minLength: 1
+        courriel:
+          type: string
+          format: email
+        telephone:
+          type: string
+        adresse:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: string
+          format: uri
+        quartierId:
+          type: integer
+          format: int64
+
+    UtilisateurModification:
+      type: object
+      properties:
+        prenom:
+          type: string
+        nom:
+          type: string
+        courriel:
+          type: string
+          format: email
+        telephone:
+          type: string
+        adresse:
+          type: string
+        bio:
+          type: string
+        photo:
+          type: string
+          format: uri
+        quartierId:
+          type: integer
+          format: int64
+
+    Article:
+      type: object
+      required:
+        - id
+        - nom
+        - description
+        - marque
+        - etat
+        - couleur
+        - taille
+        - genre
+        - prix
+        - photos
+        - statut
+      properties:
+        id:
+          type: integer
+          format: int64
+        nom:
+          type: string
+        description:
+          type: string
+        marque:
+          type: string
+        etat:
+          type: string
+        couleur:
+          type: string
+        taille:
+          type: string
+        genre:
+          type: string
+        prix:
+          type: number
+          format: double
+          minimum: 0
+        photos:
+          type: array
+          items:
+            type: string
+            format: uri
+        categorie:
+          $ref: "#/components/schemas/Categorie"
+        quartier:
+          $ref: "#/components/schemas/Quartier"
+        vendeurId:
+          type: integer
+          format: int64
+        modesLivraisonOfferts:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - ramassage
+              - livraison
+        statut:
+          type: string
+          enum:
+            - disponible
+            - vendu
+            - retire
+            - suspendu
+
+    ArticleCreation:
+      type: object
+      required:
+        - nom
+        - description
+        - marque
+        - etat
+        - couleur
+        - taille
+        - genre
+        - prix
+        - photos
+        - categorieId
+        - quartierId
+        - modesLivraisonOfferts
+      properties:
+        nom:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        marque:
+          type: string
+          minLength: 1
+        etat:
+          type: string
+          minLength: 1
+        couleur:
+          type: string
+          minLength: 1
+        taille:
+          type: string
+          minLength: 1
+        genre:
+          type: string
+          minLength: 1
+        prix:
+          type: number
+          format: double
+          minimum: 0
+        photos:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uri
+        categorieId:
+          type: integer
+          format: int64
+        quartierId:
+          type: integer
+          format: int64
+        modesLivraisonOfferts:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - ramassage
+              - livraison
+
+    ArticleModification:
+      type: object
+      properties:
+        nom:
+          type: string
+        description:
+          type: string
+        marque:
+          type: string
+        etat:
+          type: string
+        couleur:
+          type: string
+        taille:
+          type: string
+        genre:
+          type: string
+        prix:
+          type: number
+          format: double
+          minimum: 0
+        photos:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uri
+        categorieId:
+          type: integer
+          format: int64
+        quartierId:
+          type: integer
+          format: int64
+        modesLivraisonOfferts:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            enum:
+              - ramassage
+              - livraison
+
+    ArticleModeration:
+      type: object
+      required:
+        - statut
+      properties:
+        statut:
+          type: string
+          enum:
+            - retire
+            - suspendu
+
+    Categorie:
+      type: object
+      required:
+        - id
+        - nom
+      properties:
+        id:
+          type: integer
+          format: int64
+        nom:
+          type: string
+        description:
+          type: string
+
+    CategorieCreation:
+      type: object
+      required:
+        - nom
+      properties:
+        nom:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    CategorieModification:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    Quartier:
+      type: object
+      required:
+        - id
+        - nom
+        - arrondissement
+      properties:
+        id:
+          type: integer
+          format: int64
+        nom:
+          type: string
+        arrondissement:
+          type: string
+
+    QuartierCreation:
+      type: object
+      required:
+        - nom
+        - arrondissement
+      properties:
+        nom:
+          type: string
+          minLength: 1
+        arrondissement:
+          type: string
+          minLength: 1
+
+    QuartierModification:
+      type: object
+      properties:
+        nom:
+          type: string
+          minLength: 1
+        arrondissement:
+          type: string
+          minLength: 1
+
+    Favori:
+      type: object
+      required:
+        - id
+        - article
+        - notificationBaissePrix
+        - dateAjout
+      properties:
+        id:
+          type: integer
+          format: int64
+        article:
+          type: object
+          required:
+            - id
+            - nom
+            - prix
+            - photo
+            - statut
+          properties:
+            id:
+              type: integer
+              format: int64
+            nom:
+              type: string
+            prix:
+              type: number
+              format: double
+              minimum: 0
+            photo:
+              type: string
+              format: uri
+            statut:
+              type: string
+              enum:
+                - disponible
+                - vendu
+                - retire
+                - suspendu
+        notificationBaissePrix:
+          type: boolean
+        dateAjout:
+          type: string
+          format: date-time
+
+    FavoriCreation:
+      type: object
+      required:
+        - articleId
+      properties:
+        articleId:
+          type: integer
+          format: int64
+        notificationBaissePrix:
+          type: boolean
+          default: false
+
+    FavoriModification:
+      type: object
+      required:
+        - notificationBaissePrix
+      properties:
+        notificationBaissePrix:
+          type: boolean
+
+    Commande:
+      type: object
+      required:
+        - id
+        - article
+        - acheteurId
+        - vendeurId
+        - dateCreation
+        - statut
+        - modeLivraison
+        - prixArticle
+        - fraisLivraison
+        - total
+      properties:
+        id:
+          type: integer
+          format: int64
+        article:
+          $ref: "#/components/schemas/Article"
+        acheteurId:
+          type: integer
+          format: int64
+        vendeurId:
+          type: integer
+          format: int64
+        dateCreation:
+          type: string
+          format: date-time
+        statut:
+          type: string
+          enum:
+            - en_attente
+            - payee
+            - annulee
+        modeLivraison:
+          type: string
+          enum:
+            - ramassage
+            - livraison
+        prixArticle:
+          type: number
+          format: double
+          minimum: 0
+        fraisLivraison:
+          type: number
+          format: double
+          minimum: 0
+        total:
+          type: number
+          format: double
+          minimum: 0
+        mouvementsPortefeuille:
+          type: array
+          items:
+            $ref: "#/components/schemas/MouvementPortefeuille"
+
+    CommandeCreation:
+      type: object
+      required:
+        - articleId
+        - modeLivraison
+      properties:
+        articleId:
+          type: integer
+          format: int64
+        modeLivraison:
+          type: string
+          enum:
+            - ramassage
+            - livraison
+
+    CommandeModification:
+      type: object
+      required:
+        - statut
+      properties:
+        statut:
+          type: string
+          enum:
+            - payee
+            - annulee
+
+    Portefeuille:
+      type: object
+      required:
+        - utilisateurId
+        - solde
+      properties:
+        utilisateurId:
+          type: integer
+          format: int64
+        solde:
+          type: number
+          format: double
+          minimum: 0
+        mouvements:
+          type: array
+          items:
+            $ref: "#/components/schemas/MouvementPortefeuille"
+
+    MouvementPortefeuille:
+      type: object
+      required:
+        - id
+        - type
+        - montant
+        - date
+      properties:
+        id:
+          type: integer
+          format: int64
+        utilisateurId:
+          type: integer
+          format: int64
+        commandeId:
+          type: integer
+          format: int64
+          nullable: true
+        type:
+          type: string
+          enum:
+            - vente_creditee
+            - depot
+            - retrait
+            - achat_debite
+            - correction_moderateur
+        montant:
+          type: number
+          format: double
+          minimum: 0
+        date:
+          type: string
+          format: date-time
+        statut:
+          type: string
+          enum:
+            - en_attente
+            - traite
+
+    MouvementPortefeuilleCreation:
+      type: object
+      required:
+        - type
+        - montant
+      properties:
+        type:
+          type: string
+          enum:
+            - depot
+            - retrait
+        montant:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+
+    MouvementPortefeuilleModification:
+      type: object
+      required:
+        - montant
+      properties:
+        montant:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+
+    Erreur:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+
+  responses:
+    RequeteInvalide:
+      description: Requête invalide
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erreur"
+
+    NonAuthentifie:
+      description: Authentification requise ou jeton JWT invalide
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erreur"
+
+    AccesInterdit:
+      description: Accès interdit
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erreur"
+
+    UtilisateurIntrouvable:
+      description: Utilisateur introuvable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Erreur"

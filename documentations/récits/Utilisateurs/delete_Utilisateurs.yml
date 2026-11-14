@@ -1,0 +1,52 @@
+version: "0.1"
+
+recits:
+  - id: UTILISATEURS-011
+    scenario_source: UTILISATEURS-SC-008
+    titre: Supprimer définitivement un utilisateur
+    labels: [utilisateurs, delete, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux supprimer un utilisateur
+        afin qu'il ne fasse plus partie de la plateforme.
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux demander la suppression
+        d'un utilisateur afin qu'il soit retiré définitivement du système.
+    criteres_acceptation:
+      - scenario: Suppression d'un utilisateur existant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - L'utilisateur demandé existe.
+        lorsque:
+          - L'application demande la suppression de l'utilisateur.
+        alors:
+          - L'utilisateur est supprimé.
+          - Il n'est plus accessible dans le système.
+      - scenario: Utilisateur inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - Aucun utilisateur ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande la suppression de l'utilisateur.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API indique que l'utilisateur n'a pas été trouvé.
+      - scenario: Suppression sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la suppression d'un utilisateur.
+        alors:
+          - Aucun utilisateur n'est supprimé.
+          - L'API retourne une erreur d'authentification.
+      - scenario: Suppression avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la suppression d'un utilisateur.
+        alors:
+          - Aucun utilisateur n'est supprimé.
+          - L'API retourne une erreur d'autorisation.

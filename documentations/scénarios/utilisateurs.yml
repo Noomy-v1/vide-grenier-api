@@ -1,0 +1,82 @@
+version: "0.1"
+
+scenarios:
+
+  # ============================================================
+  # UTILISATEURS — CONSULTATION ET RECHERCHE
+  # ============================================================
+
+  - id: UTILISATEURS-SC-001
+    titre: Découvrir la plateforme et créer un compte
+    contexte: >
+      Une personne intéressée à acheter ou vendre des vêtements de seconde main
+      découvre la plateforme et souhaite s'y inscrire pour commencer à l'utiliser.
+    situations:
+      - Elle crée un compte avec son courriel et ses informations personnelles.
+      - Elle consulte ensuite son profil personnel pour vérifier que ses informations sont correctes.
+
+  - id: UTILISATEURS-SC-002
+    titre: Vérifier la fiabilité d'une vendeuse avant un achat
+    contexte: >
+      Un membre a trouvé un article qui l'intéresse et souhaite en savoir plus
+      sur la personne qui le vend avant de procéder à l'achat.
+    situations:
+      - Il consulte le profil public de la vendeuse pour voir son quartier et sa bio.
+      - Il recherche les autres vendeuses situées dans le même quartier afin de faciliter le ramassage.
+
+  - id: UTILISATEURS-SC-003
+    titre: Superviser la communauté d'utilisateurs
+    contexte: >
+      Un modérateur doit surveiller l'ensemble des utilisateurs inscrits sur la
+      plateforme afin de s'assurer du bon fonctionnement de la communauté.
+    situations:
+      - Il consulte la liste de tous les utilisateurs, filtrée par rôle.
+      - Il recherche un utilisateur précis par son prénom ou son nom.
+
+  - id: UTILISATEURS-SC-004
+    titre: Diagnostiquer un problème de compte signalé
+    contexte: >
+      Un utilisateur communique avec le support technique parce qu'il rencontre
+      un problème avec son profil ou son portefeuille. L'agent doit consulter
+      les informations nécessaires au diagnostic.
+    situations:
+      - L'agent recherche le compte concerné.
+      - Il consulte les informations du profil et du solde de portefeuille de cet utilisateur.
+
+  # ============================================================
+  # UTILISATEURS — GESTION DU COMPTE
+  # ============================================================
+
+  - id: UTILISATEURS-SC-005
+    titre: Mettre à jour ses coordonnées après un déménagement
+    contexte: >
+      Un membre déménage dans un nouveau quartier et doit mettre à jour ses
+      coordonnées afin que le ramassage de ses articles se fasse au bon endroit.
+    situations:
+      - Il modifie son téléphone et son adresse à l'aide de l'application mobile.
+
+  - id: UTILISATEURS-SC-006
+    titre: Améliorer son profil de vendeuse
+    contexte: >
+      Une vendeuse souhaite rendre son profil plus attrayant afin d'inspirer
+      confiance aux acheteurs potentiels.
+    situations:
+      - Elle modifie sa bio et sa photo de profil à l'aide de l'application mobile.
+
+  - id: UTILISATEURS-SC-007
+    titre: Corriger une erreur sur le solde d'un utilisateur
+    contexte: >
+      Un utilisateur signale une erreur concernant le solde de son portefeuille
+      à la suite d'une transaction problématique.
+    situations:
+      - Un modérateur consulte le dossier complet de l'utilisateur pour valider le problème.
+      - Il ajuste le solde du portefeuille de l'utilisateur à l'aide de l'interface d'administration.
+
+  - id: UTILISATEURS-SC-008
+    titre: Quitter définitivement la plateforme
+    contexte: >
+      Un utilisateur ne souhaite plus utiliser la plateforme et demande la
+      suppression de son compte.
+    situations:
+      - Il demande la suppression de son compte à l'aide de l'application mobile.
+      - Si le compte enfreint les règles de la plateforme, un modérateur peut également le supprimer à l'aide de l'interface d'administration.

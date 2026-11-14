@@ -1,0 +1,54 @@
+version: "0.1"
+
+scenarios:
+
+  # ============================================================
+  # PORTEFEUILLE (collection mouvements_portefeuille)
+  # ============================================================
+
+  - id: PORTEFEUILLE-SC-001
+    titre: Consulter son solde et l'historique de ses transactions
+    contexte: >
+      Un membre veut savoir combien d'argent est disponible dans son
+      porte-monnaie et d'où proviennent les montants qui s'y trouvent
+      (ventes, retraits, dépôts, achats).
+    situations:
+      - Il consulte l'historique de ses mouvements de portefeuille.
+      - Il filtre cet historique par type de mouvement (ex. seulement ses ventes créditées).
+
+  - id: PORTEFEUILLE-SC-002
+    titre: Ajouter de l'argent à son porte-monnaie
+    contexte: >
+      Un membre souhaite ajouter des fonds à son porte-monnaie par carte de
+      crédit ou PayPal, par exemple pour pouvoir payer un achat directement
+      avec son solde plutôt qu'avec une méthode externe à chaque fois.
+    situations:
+      - Il dépose un montant dans son porte-monnaie à l'aide d'une carte de crédit ou de PayPal.
+
+  - id: PORTEFEUILLE-SC-003
+    titre: Récupérer l'argent disponible suite à une vente
+    contexte: >
+      Une vendeuse a accumulé de l'argent dans son porte-monnaie grâce à ses
+      ventes et souhaite le transférer vers son compte bancaire personnel.
+    situations:
+      - Elle entre ses informations de compte bancaire.
+      - Elle fait une demande de retrait du montant disponible dans son porte-monnaie.
+      - Elle annule sa demande de retrait si elle change d'avis avant que celle-ci soit traitée.
+
+  - id: PORTEFEUILLE-SC-004
+    titre: Corriger une erreur sur un mouvement de portefeuille
+    contexte: >
+      Un utilisateur signale qu'un mouvement dans son historique de
+      portefeuille semble erroné (montant incorrect, transaction en double).
+      Le modérateur doit pouvoir corriger le mouvement concerné.
+    situations:
+      - Le modérateur consulte l'historique des mouvements de l'utilisateur pour repérer l'erreur.
+      - Il corrige le montant du mouvement concerné à l'aide de l'interface d'administration.
+
+  - id: PORTEFEUILLE-SC-005
+    titre: Recharger son portefeuille par virement
+    contexte: >
+      Un membre souhaite recharger son portefeuille par virement bancaire
+      afin d'avoir un solde suffisant pour acheter des articles.
+    situations:
+      - Il demande une recharge de son portefeuille par virement.

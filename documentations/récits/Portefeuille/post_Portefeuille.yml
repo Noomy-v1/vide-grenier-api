@@ -1,0 +1,113 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # POST /portefeuille — RECHARGE ET RETRAIT
+  # ============================================================
+  # Note : le récit "Ajouter de l'argent à son porte-monnaie" (PORTEFEUILLE-003,
+  # dépôt par carte de crédit ou PayPal) a été retiré. Il contredisait la
+  # décision d'équipe : le portefeuille est rechargé exclusivement par virement
+  # (voir PORTEFEUILLE-005) — pas d'intégration de passerelle de paiement.
+  # ============================================================
+
+  - id: PORTEFEUILLE-004
+    scenario_source: PORTEFEUILLE-SC-003
+    titre: Demander un retrait de son solde disponible
+    labels: [portefeuille, post, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux demander le retrait de l'argent disponible
+        dans mon portefeuille afin de le recevoir dans mon compte bancaire.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux enregistrer un mouvement de
+        type retrait pour l'utilisateur connecté afin de diminuer son solde
+        de portefeuille et déclencher le virement.
+    criteres_acceptation:
+      - scenario: Retrait réussi
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le montant demandé est valide et inférieur ou égal au solde disponible de l'utilisateur.
+        lorsque:
+          - L'application demande le retrait de ce montant.
+        alors:
+          - Un mouvement de type retrait est créé, avec le statut "en attente".
+          - Le solde de portefeuille de l'utilisateur est diminué du montant retiré.
+          - L'API retourne le mouvement créé.
+      - scenario: Solde insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le montant demandé est supérieur au solde disponible de l'utilisateur.
+        lorsque:
+          - L'application demande le retrait de ce montant.
+        alors:
+          - Aucun mouvement n'est créé.
+          - L'API retourne une erreur indiquant que le solde est insuffisant.
+      - scenario: Montant invalide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le montant fourni est nul, négatif ou n'est pas un nombre valide.
+        lorsque:
+          - L'application demande un retrait avec ce montant.
+        alors:
+          - Aucun mouvement n'est créé.
+          - L'API retourne une erreur décrivant les données invalides.
+      - scenario: Retrait sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande un retrait du portefeuille.
+        alors:
+          - Aucun mouvement n'est créé.
+          - L'API retourne une erreur d'authentification.
+
+  - id: PORTEFEUILLE-005
+    scenario_source: PORTEFEUILLE-SC-005
+    titre: Recharger son portefeuille par virement
+    labels: [portefeuille, post, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux recharger mon portefeuille par virement
+        afin d'avoir un solde suffisant pour acheter des articles.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux enregistrer une recharge de
+        portefeuille afin de mettre à jour le solde du membre.
+
+    criteres_acceptation:
+      - scenario: Recharge avec un montant valide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le montant fourni est positif.
+        lorsque:
+          - L'application demande la recharge du portefeuille.
+        alors:
+          - L'API crée un mouvement de portefeuille de type recharge.
+          - L'API augmente le solde du membre du montant demandé.
+          - L'API retourne le nouveau solde du membre.
+
+      - scenario: Recharge avec un montant invalide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le montant fourni est nul ou négatif.
+        lorsque:
+          - L'application demande la recharge du portefeuille.
+        alors:
+          - L'API refuse la recharge.
+          - L'API retourne une erreur de validation.
+
+      - scenario: Recharge sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la recharge du portefeuille.
+        alors:
+          - L'API refuse l'accès.
+          - L'API retourne une erreur d'authentification.

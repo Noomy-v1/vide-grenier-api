@@ -1,0 +1,116 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /commandes — CONSULTATION DES LISTES DE COMMANDES
+  # ============================================================
+
+  - id: COMMANDES-001
+    scenario_source: COMMANDES-SC-001
+    titre: Consulter l'historique de ses achats
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter la liste de mes commandes
+        afin de suivre l'ensemble de mes achats.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux obtenir la liste des commandes
+        passées par le membre connecté afin de lui présenter son historique d'achats.
+    criteres_acceptation:
+      - scenario: Consultation de ses commandes
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande la liste des commandes du membre.
+        alors:
+          - L'API retourne uniquement les commandes passées par ce membre.
+          - Chaque commande contient son identifiant, l'article commandé, sa date, son statut, son type de livraison et son montant total.
+      - scenario: Aucune commande
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le membre n'a passé aucune commande.
+        lorsque:
+          - L'application demande la liste des commandes du membre.
+        alors:
+          - L'API retourne une liste vide.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste des commandes du membre.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: COMMANDES-002
+    scenario_source: COMMANDES-SC-002
+    titre: Consulter les commandes reçues sur ses articles
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre vendeur
+      recit: >
+        En tant que membre vendeur, je veux consulter les commandes passées sur mes articles
+        afin de préparer les ramassages et les envois.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux obtenir la liste des commandes portant
+        sur les articles du membre connecté afin de lui présenter ses ventes à préparer.
+    criteres_acceptation:
+      - scenario: Consultation des commandes reçues
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Des commandes ont été passées sur des articles de ce membre.
+        lorsque:
+          - L'application demande la liste des commandes reçues par le membre.
+        alors:
+          - L'API retourne uniquement les commandes portant sur les articles de ce membre.
+          - Chaque commande contient son identifiant, l'article commandé, sa date, son statut et son type de livraison.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste des commandes reçues.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: COMMANDES-003
+    scenario_source: COMMANDES-SC-003
+    titre: Consulter toutes les commandes de la plateforme
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux consulter l'ensemble des commandes
+        afin d'avoir une vue d'ensemble des transactions de la plateforme.
+    utilisateur_systeme:
+      acteurs: [Interface d'administration]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir la liste de toutes
+        les commandes afin de permettre au modérateur de superviser les transactions.
+    criteres_acceptation:
+      - scenario: Consultation de toutes les commandes par un modérateur
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+        lorsque:
+          - L'interface demande la liste de toutes les commandes.
+        alors:
+          - L'API retourne les commandes de tous les utilisateurs.
+          - Chaque commande contient son identifiant, l'acheteur, l'article commandé, sa date, son statut, son type de livraison et son montant total.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'interface ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'interface demande la liste de toutes les commandes.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la liste de toutes les commandes.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

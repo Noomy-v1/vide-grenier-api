@@ -1,0 +1,122 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # POST /commandes — PASSER UNE COMMANDE
+  # ============================================================
+
+  - id: COMMANDES-010
+    scenario_source: COMMANDES-SC-005
+    titre: Commander un article avec ramassage en personne
+    labels: [commandes, post, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux commander un article avec ramassage en personne
+        afin d'aller le chercher moi-même sans payer de frais de livraison.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux transmettre l'article choisi et le mode
+        de ramassage en personne afin de créer une commande pour le membre.
+    criteres_acceptation:
+      - scenario: Création d'une commande avec ramassage
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé existe, est disponible et offre le ramassage en personne.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande est créée avec le statut « en attente ».
+          - Un identifiant unique lui est attribué.
+          - Aucuns frais de livraison ne sont ajoutés au montant total.
+          - L'API retourne les informations de la commande créée.
+      - scenario: Article déjà vendu
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé n'est plus disponible.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API indique que l'article n'est plus disponible.
+      - scenario: Article inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun article ne correspond à l'identifiant fourni.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API indique que l'article n'a pas été trouvé.
+      - scenario: Données de création invalides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'identifiant de l'article est absent ou le type de livraison est absent, invalide ou non offert pour cet article.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API retourne une erreur décrivant les données invalides.
+      - scenario: Création sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la création d'une commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API retourne une erreur d'authentification.
+
+  - id: COMMANDES-011
+    scenario_source: COMMANDES-SC-006
+    titre: Commander un article avec livraison à domicile
+    labels: [commandes, post, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux commander un article avec livraison à domicile
+        afin de le recevoir sans avoir à me déplacer.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux transmettre l'article choisi et le mode
+        de livraison à domicile afin de créer une commande incluant les frais de livraison.
+    criteres_acceptation:
+      - scenario: Création d'une commande avec livraison
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé existe, est disponible et offre la livraison à domicile.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande est créée avec le statut « en attente ».
+          - Un identifiant unique lui est attribué.
+          - Le montant total correspond au prix de l'article auquel s'ajoutent les frais fixes de livraison.
+          - L'API retourne les informations de la commande créée.
+      - scenario: Article déjà vendu
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé n'est plus disponible.
+        lorsque:
+          - L'application demande la création de la commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API indique que l'article n'est plus disponible.
+      - scenario: Livraison non offerte pour l'article
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé est offert uniquement en ramassage en personne.
+        lorsque:
+          - L'application demande la création d'une commande avec livraison à domicile.
+        alors:
+          - La commande n'est pas créée.
+          - L'API retourne une erreur décrivant les données invalides.
+      - scenario: Création sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la création d'une commande.
+        alors:
+          - La commande n'est pas créée.
+          - L'API retourne une erreur d'authentification.

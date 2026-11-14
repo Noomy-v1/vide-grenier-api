@@ -1,0 +1,57 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # FAVORIS — RECHERCHE ET FILTRAGE
+  # ============================================================
+
+  - id: FAVORIS-002
+    scenario_source: FAVORIS-SC-001
+    titre: Vérifier si un article précis est déjà dans ses favoris
+
+    labels:
+      - favoris
+      - get
+      - recit-utilisateur
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre,
+        je veux vérifier si un article précis se trouve déjà dans mes favoris
+        afin de savoir si le bouton "like" doit être affiché comme activé ou non.
+
+    utilisateur_systeme:
+      acteurs:
+        - Application mobile Natives 3
+      recit: >
+        En tant qu'application mobile,
+        je veux rechercher un favori correspondant à un article donné pour l'utilisateur connecté
+        afin d'afficher le bon état du bouton "like" sur la fiche de l'article.
+
+    criteres_acceptation:
+      - scenario: L'article est déjà en favoris
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé fait déjà partie des favoris de cet utilisateur.
+        lorsque:
+          - L'application recherche les favoris de l'utilisateur filtrés par cet article.
+        alors:
+          - L'API retourne le favori correspondant.
+      - scenario: L'article n'est pas en favoris
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'article demandé ne fait pas partie des favoris de cet utilisateur.
+        lorsque:
+          - L'application recherche les favoris de l'utilisateur filtrés par cet article.
+        alors:
+          - L'API retourne une liste vide.
+      - scenario: Recherche sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application recherche un favori par article.
+        alors:
+          - Aucun résultat n'est retourné.
+          - L'API retourne une erreur d'authentification.

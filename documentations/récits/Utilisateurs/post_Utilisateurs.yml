@@ -1,0 +1,44 @@
+version: "0.1"
+
+recits:
+  - id: UTILISATEURS-010
+    scenario_source: UTILISATEURS-SC-001
+    titre: Créer un compte utilisateur
+    labels: [utilisateurs, post, recit-utilisateur]
+    utilisateur_final:
+      acteur: Visiteur
+      recit: >
+        En tant que visiteur, je veux créer un compte
+        afin de pouvoir acheter et vendre des articles sur la plateforme.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux transmettre les informations
+        d'un nouvel utilisateur afin de le créer dans le système.
+    criteres_acceptation:
+      - scenario: Création d'un utilisateur
+        etant_donne:
+          - Toutes les informations requises pour créer l'utilisateur sont valides.
+          - Le courriel fourni n'est associé à aucun compte existant.
+        lorsque:
+          - L'application demande la création de l'utilisateur.
+        alors:
+          - L'utilisateur est créé avec le rôle "membre" par défaut.
+          - Un identifiant unique lui est attribué.
+          - L'API retourne les informations de l'utilisateur créé.
+      - scenario: Courriel déjà utilisé
+        etant_donne:
+          - Un utilisateur existe déjà avec le courriel fourni.
+        lorsque:
+          - L'application demande la création de l'utilisateur.
+        alors:
+          - L'utilisateur n'est pas créé.
+          - L'API retourne une erreur indiquant que le courriel est déjà utilisé.
+      - scenario: Données de création invalides
+        etant_donne:
+          - Une ou plusieurs informations requises sont absentes ou invalides.
+        lorsque:
+          - L'application demande la création de l'utilisateur.
+        alors:
+          - L'utilisateur n'est pas créé.
+          - L'API retourne une erreur décrivant les données invalides.

@@ -1,0 +1,76 @@
+@startuml
+title Diagramme des composants – API Vide Grenier
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam componentStyle rectangle
+skinparam component {
+    BackgroundColor #E8F4FC
+    BorderColor #245B87
+    ArrowColor #6A3286
+}
+skinparam package {
+    BorderColor #6A6F34
+    BackgroundColor #F5F6E8
+}
+skinparam database {
+    BackgroundColor #FDFFF1
+    BorderColor #6A6F34
+}
+
+actor "Membre" as membre
+actor "Modérateur" as moderateur
+
+component "Application Android\n(Natives 3)" as android
+component "Client HTTP\n(Postman)" as postman
+component "Fournisseur d'authentification\n(JWT / JWKS)" as auth <<externe>>
+
+node "Conteneur Docker : api (FastAPI, port 8080)" as conteneur_api {
+
+  package "Interface" as interface {
+    component "Routeurs\n(un par collection)" as routeurs
+    component "DTO\n(Creation / Modification / Reponse)" as dto
+    component "Sécurité\n(exiger_jeton, exiger_roles)" as securite
+  }
+
+  package "Métier" as metier {
+    component "Services\n(règles, droits, conflits)" as services
+    component "Modèle\n(entités du domaine)" as modele
+  }
+
+  package "Accès aux données" as acces {
+    component "DAO\n(BaseDAO + un DAO par collection)" as dao
+  }
+
+  component "Configuration\n(.env / .env.test)" as config
+}
+
+node "Conteneur Docker : bd (MariaDB)" as conteneur_bd {
+  database "vide_grenier\n(7 tables)" as bd
+  database "vide_grenier_test\n(tests automatisés)" as bd_test
+}
+
+membre --> android
+moderateur --> postman
+android --> routeurs : HTTPS / JSON
+postman --> routeurs : HTTPS / JSON
+
+routeurs ..> dto : valide / formate
+routeurs --> securite : jeton + rôle
+routeurs --> services
+services --> modele
+services --> dao
+dao --> bd : SQL paramétré
+dao ..> bd_test : tests
+
+securite --> auth : clés publiques (JWKS)
+config ..> dao
+config ..> securite
+
+note bottom of services
+  Dépendances dirigées vers le bas :
+  Interface -> Métier -> Accès aux données.
+  Aucun SQL en dehors des DAO.
+end note
+@enduml

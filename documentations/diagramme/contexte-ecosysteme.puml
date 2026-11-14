@@ -1,0 +1,88 @@
+@startuml contexte-ecosysteme
+
+title Diagramme de contexte – API d'échange de vêtements de seconde main (Montréal)
+
+top to bottom direction
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+
+skinparam actor {
+    BackgroundColor #F4EAF4
+    BorderColor #222222
+}
+
+skinparam component {
+    BackgroundColor #E8F4FC
+    BorderColor #245B87
+}
+
+skinparam rectangle {
+    BackgroundColor #F2E8FA
+    BorderColor #6A3286
+}
+
+' ============================================================
+' Utilisateurs finaux
+' ============================================================
+
+package "Utilisateurs finaux\n(Humains qui utilisent le service)" #EAF8E8 {
+
+    actor "Visiteur\n(peut s'inscrire)" as Visiteur
+    actor "Membre\n(achète et vend des articles)" as Membre
+    actor "Modérateur\n(gère la plateforme)" as Moderateur
+
+    ' Force les acteurs sur une même rangée
+    Visiteur -[hidden]right- Membre
+    Membre -[hidden]right- Moderateur
+}
+
+' ============================================================
+' Utilisateurs systèmes
+' ============================================================
+
+package "Utilisateurs systèmes\n(Applications qui utilisent l'API)" #E8F4FC {
+
+    component "Application mobile\nNatives 3\n\n2 implémentations indépendantes\n(équipe A et équipe B)" as Mobile
+
+    component "Interface Postman\ndu modérateur\n\nGestion des données de référence\net modération" as Postman
+
+    ' Force les applications sur une même rangée
+    Mobile -[hidden]right- Postman
+}
+
+' ============================================================
+' Système étudié
+' ============================================================
+
+rectangle "**API du service d'échange**\n\nAPI REST\nApplication de revente de\nvêtements de seconde main (Montréal)" as API #F2E8FA
+
+note right of API
+  Gère notamment :
+  * utilisateurs
+  * articles
+  * catégories
+  * quartiers
+  * favoris
+  * commandes
+  * portefeuille
+end note
+
+' ============================================================
+' Utilisateurs finaux -- applications
+' ============================================================
+
+Visiteur -- Mobile : S'inscrire
+Membre -- Mobile
+Moderateur -- Postman
+
+' ============================================================
+' Applications -- API
+' ============================================================
+
+Mobile -- API
+Postman -- API
+
+@enduml

@@ -1,0 +1,30 @@
+version: "0.1"
+
+scenarios:
+  # ============================================================
+  # CATÉGORIES — CONSULTATION
+  # ============================================================
+
+  - id: CATEGORIES-SC-001
+    titre: Consulter les catégories disponibles
+    contexte: >
+      Un membre souhaite parcourir les catégories disponibles
+      afin de trouver plus facilement des articles qui l'intéressent.
+    situations:
+      - Il consulte la liste des catégories disponibles.
+      - Il consulte les informations d'une catégorie précise.
+      - Aucune catégorie n'est disponible.
+
+  # ============================================================
+  # CATÉGORIES — GESTION DES DONNÉES DE RÉFÉRENCE
+  # ============================================================
+
+  - id: CATEGORIES-SC-002
+    titre: Gérer les catégories de la plateforme
+    contexte: >
+      Un modérateur doit gérer les catégories utilisées pour organiser
+      les articles de la plateforme.
+    situations:
+      - Il crée une nouvelle catégorie.
+      - Il modifie une catégorie existante.
+      - Il supprime une catégorie qui n'est plus nécessaire.

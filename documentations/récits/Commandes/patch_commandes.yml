@@ -1,0 +1,152 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # PATCH /commandes/{id} — PAIEMENT ET ANNULATION
+  # ============================================================
+
+  - id: COMMANDES-012
+    scenario_source: COMMANDES-SC-007
+    titre: Payer une commande en attente
+    labels: [commandes, patch, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux payer une de mes commandes en attente
+        à l'aide de mon portefeuille afin de finaliser mon achat.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux faire passer une commande du membre
+        au statut « payée » afin que le paiement et la vente soient enregistrés.
+    criteres_acceptation:
+      - scenario: Paiement d'une commande en attente
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée existe, a été passée par ce membre et a le statut « en attente ».
+          - Le solde du portefeuille du membre couvre le montant total de la commande.
+        lorsque:
+          - L'application demande le passage de la commande au statut « payée ».
+        alors:
+          - La commande passe au statut « payée ».
+          - Un mouvement « achat débité » du montant total est enregistré dans le portefeuille de l'acheteur.
+          - L'article passe au statut « vendu ».
+          - Un mouvement « vente créditée » est enregistré dans le portefeuille du vendeur.
+          - Les autres propriétés de la commande demeurent inchangées.
+      - scenario: Solde insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le solde du portefeuille du membre est inférieur au montant total de la commande.
+        lorsque:
+          - L'application demande le passage de la commande au statut « payée ».
+        alors:
+          - Aucune modification n'est effectuée.
+          - Aucun mouvement de portefeuille n'est enregistré.
+          - L'API indique que le solde est insuffisant.
+      - scenario: Commande qui n'est pas en attente
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée a déjà le statut « payée » ou « annulée ».
+        lorsque:
+          - L'application demande le passage de la commande au statut « payée ».
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API indique que ce changement de statut n'est pas permis.
+      - scenario: Commande inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune commande ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande le paiement de la commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API indique que la commande n'a pas été trouvée.
+      - scenario: Commande d'un autre membre
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée a été passée par un autre membre.
+        lorsque:
+          - L'application demande le paiement de la commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'autorisation.
+      - scenario: Modification sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande le paiement d'une commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'authentification.
+
+  - id: COMMANDES-013
+    scenario_source: COMMANDES-SC-009
+    titre: Annuler une commande avant de la payer
+    labels: [commandes, patch, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux annuler une de mes commandes en attente
+        afin de renoncer à un achat avant de l'avoir payé.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux faire passer une commande du membre
+        au statut « annulée » afin que l'article soit remis en vente.
+    criteres_acceptation:
+      - scenario: Annulation d'une commande en attente
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée existe, a été passée par ce membre et a le statut « en attente ».
+        lorsque:
+          - L'application demande le passage de la commande au statut « annulée ».
+        alors:
+          - La commande passe au statut « annulée ».
+          - L'article redevient disponible dans le catalogue.
+          - Aucun mouvement de portefeuille n'est enregistré.
+          - Les autres propriétés de la commande demeurent inchangées.
+      - scenario: Commande déjà payée ou annulée
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée a le statut « payée » ou « annulée ».
+        lorsque:
+          - L'application demande le passage de la commande au statut « annulée ».
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API indique que ce changement de statut n'est pas permis.
+      - scenario: Statut invalide
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La valeur transmise pour le statut ne fait pas partie des statuts existants.
+        lorsque:
+          - L'application demande la modification de la commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur décrivant les données invalides.
+      - scenario: Commande inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune commande ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande l'annulation de la commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API indique que la commande n'a pas été trouvée.
+      - scenario: Commande d'un autre membre
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée a été passée par un autre membre.
+        lorsque:
+          - L'application demande l'annulation de la commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'autorisation.
+      - scenario: Modification sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande l'annulation d'une commande.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'authentification.

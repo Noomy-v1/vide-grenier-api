@@ -1,0 +1,69 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # DELETE /portefeuille/{id} — ANNULATION D'UN RETRAIT EN ATTENTE
+  # ============================================================
+
+  - id: PORTEFEUILLE-006
+    scenario_source: PORTEFEUILLE-SC-003
+    titre: Annuler une demande de retrait avant son traitement
+    labels: [portefeuille, delete, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux annuler une demande de retrait avant
+        qu'elle soit traitée afin de garder l'argent dans mon portefeuille
+        si je change d'avis.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux supprimer un mouvement de
+        retrait en attente afin d'annuler la demande et de recréditer
+        le solde de l'utilisateur.
+    criteres_acceptation:
+      - scenario: Annulation d'un retrait en attente
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le mouvement demandé existe, appartient à cet utilisateur, est de type retrait et a le statut "en attente".
+        lorsque:
+          - L'application demande l'annulation de ce retrait.
+        alors:
+          - Le mouvement est supprimé.
+          - Le solde de portefeuille de l'utilisateur est recrédité du montant du retrait.
+      - scenario: Retrait déjà traité
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le mouvement demandé existe mais n'a plus le statut "en attente" (déjà versé).
+        lorsque:
+          - L'application demande l'annulation de ce retrait.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API retourne une erreur indiquant que le retrait ne peut plus être annulé.
+      - scenario: Mouvement inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun mouvement ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande l'annulation de ce mouvement.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API indique que le mouvement n'a pas été trouvé.
+      - scenario: Annulation du retrait d'un autre utilisateur
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Le mouvement demandé appartient à un autre utilisateur.
+        lorsque:
+          - L'application demande l'annulation de ce retrait.
+        alors:
+          - Aucune ressource n'est supprimée.
+          - L'API retourne une erreur d'autorisation.
+      - scenario: Annulation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande l'annulation d'un retrait.
+        alors:
+          - Aucun mouvement n'est supprimé.
+          - L'API retourne une erreur d'authentification.

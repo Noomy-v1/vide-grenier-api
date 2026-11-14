@@ -1,0 +1,143 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /commandes/{id} — CONSULTATION D'UNE COMMANDE
+  # ============================================================
+
+  - id: COMMANDES-004
+    scenario_source: COMMANDES-SC-001
+    titre: Consulter le détail d'une de ses commandes
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter le détail d'une de mes commandes
+        afin de connaître l'article, la vendeuse, le type de livraison et le montant payé.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations détaillées
+        d'une commande du membre connecté afin de les lui présenter.
+    criteres_acceptation:
+      - scenario: Consultation d'une de ses commandes
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Une commande correspondant à l'identifiant demandé existe et a été passée par ce membre.
+        lorsque:
+          - L'application demande les informations de cette commande.
+        alors:
+          - L'API retourne les informations détaillées de la commande.
+          - Les informations permettent de connaître son identifiant, sa date, son statut, l'article commandé, la vendeuse, le type de livraison, le prix de l'article, les frais de livraison et le montant total.
+      - scenario: Commande inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune commande ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cette commande.
+        alors:
+          - L'API indique que la commande demandée n'a pas été trouvée.
+      - scenario: Commande d'un autre membre
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée a été passée par un autre membre et ne porte pas sur un article du membre connecté.
+        lorsque:
+          - L'application demande les informations de cette commande.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations détaillées d'une commande.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: COMMANDES-005
+    scenario_source: COMMANDES-SC-002
+    titre: Consulter le détail d'une commande reçue
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre vendeur
+      recit: >
+        En tant que membre vendeur, je veux consulter le détail d'une commande passée
+        sur un de mes articles afin de connaître le type de livraison à préparer.
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations d'une commande
+        portant sur un article du membre connecté afin qu'il puisse préparer la remise.
+    criteres_acceptation:
+      - scenario: Consultation d'une commande reçue
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - La commande demandée porte sur un article de ce membre.
+        lorsque:
+          - L'application demande les informations de cette commande.
+        alors:
+          - L'API retourne les informations de la commande accessibles au vendeur.
+          - Les informations permettent de connaître son identifiant, sa date, son statut, l'article commandé, l'acheteur et le type de livraison.
+      - scenario: Commande inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucune commande ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande les informations de cette commande.
+        alors:
+          - L'API indique que la commande demandée n'a pas été trouvée.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations d'une commande reçue.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: COMMANDES-006
+    scenario_source: COMMANDES-SC-004
+    titre: Consulter une commande pour diagnostiquer un problème
+    labels: [commandes, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux consulter une commande précise
+        afin d'aider un membre qui signale un problème.
+    utilisateur_systeme:
+      acteurs: [Interface d'administration]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir les informations détaillées
+        d'une commande afin de fournir au modérateur les données nécessaires au diagnostic.
+    criteres_acceptation:
+      - scenario: Consultation d'une commande par un modérateur
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - Une commande correspondant à l'identifiant demandé existe.
+        lorsque:
+          - L'interface demande les informations de cette commande.
+        alors:
+          - L'API retourne les informations de la commande, peu importe l'acheteur ou le vendeur.
+          - Les informations permettent de connaître son identifiant, sa date, son statut, l'article commandé, l'acheteur, le vendeur, le type de livraison, le montant total et les mouvements de portefeuille associés.
+      - scenario: Commande inexistante
+        etant_donne:
+          - L'interface dispose d'un jeton valide associé à un modérateur.
+          - Aucune commande ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'interface demande les informations de cette commande.
+        alors:
+          - L'API indique que la commande demandée n'a pas été trouvée.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'interface ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'interface demande les informations détaillées d'une commande.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+          - La commande demandée ne concerne pas le membre connecté.
+        lorsque:
+          - L'application demande les informations réservées aux modérateurs.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

@@ -1,0 +1,74 @@
+version: "0.1"
+
+recits:
+  # ============================================================
+  # PATCH /categories/{categorieId} — MODIFICATION
+  # ============================================================
+
+  - id: CATEGORIES-004
+    scenario_source: CATEGORIES-SC-002
+    titre: Modifier une catégorie
+    labels: [categories, patch, recit-categorie]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux modifier une catégorie
+        afin de corriger ou mettre à jour son nom ou sa description.
+
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux modifier une catégorie
+        afin d'enregistrer les nouvelles informations.
+
+    criteres_acceptation:
+      - scenario: Modification d'une catégorie
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée existe.
+          - Les données fournies sont valides.
+        lorsque:
+          - L'application demande la modification de la catégorie.
+        alors:
+          - Les propriétés fournies sont mises à jour.
+          - Les propriétés non fournies demeurent inchangées.
+
+      - scenario: Catégorie inexistante
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée n'existe pas.
+        lorsque:
+          - L'application demande la modification de la catégorie.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API indique que la catégorie n'a pas été trouvée.
+
+      - scenario: Données de modification invalides
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+          - La catégorie demandée existe.
+          - Le nom fourni est manquant ou invalide.
+        lorsque:
+          - L'application demande la modification de la catégorie.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur décrivant les données invalides.
+
+      - scenario: Modification sans autorisation
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé à un modérateur.
+        lorsque:
+          - L'application demande la modification d'une catégorie.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'autorisation.
+
+      - scenario: Modification sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la modification d'une catégorie.
+        alors:
+          - Aucune modification n'est effectuée.
+          - L'API retourne une erreur d'authentification.

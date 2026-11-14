@@ -1,0 +1,72 @@
+version: "0.1"
+
+scenarios:
+  # CONSULTATION ET RECHERCHE
+
+  - id: ARTICLES-SC-001
+    titre: Découvrir les articles disponibles
+    contexte: >
+      Un membre souhaite parcourir les articles disponibles sur Vide Grenier
+      afin de trouver des vêtements qui l'intéressent.
+    situations:
+      - Le membre consulte la liste des articles disponibles.
+      - Le membre consulte les articles proposés par une vendeuse.
+      - Le membre recherche ou filtre les articles selon différents critères.
+      - Le membre trie les articles par prix.
+
+  - id: ARTICLES-SC-002
+    titre: Consulter un article avant un achat
+    contexte: >
+      Un membre trouve un article qui l'intéresse et souhaite obtenir
+      plus d'informations avant de décider de l'acheter.
+    situations:
+      - Le membre ouvre la fiche détaillée de l'article.
+      - Le membre consulte les photos de l'article.
+      - Le membre consulte les informations de l'article comme la marque,
+        l'état, la couleur, la taille et le genre.
+      - Le membre consulte le prix, la description et le type de livraison.
+
+  # PUBLICATION ET GESTION DES ARTICLES
+
+  - id: ARTICLES-SC-003
+    titre: Publier un article à vendre
+    contexte: >
+      Un membre souhaite vendre un vêtement qu'il n'utilise plus
+      en le publiant sur Vide Grenier.
+    situations:
+      - Le membre entre les informations de l'article.
+      - Le membre ajoute les photos de l'article.
+      - Le membre indique le prix et le type de livraison.
+      - Le membre publie l'article.
+
+  - id: ARTICLES-SC-004
+    titre: Gérer ses articles publiés
+    contexte: >
+      Un membre possède déjà des articles publiés et souhaite
+      consulter ou modifier les articles de sa garde-robe.
+    situations:
+      - Le membre consulte ses articles publiés.
+      - Le membre sélectionne un article de sa garde-robe.
+      - Le membre modifie une ou plusieurs informations de l'article.
+      - Les nouvelles informations sont enregistrées.
+
+  - id: ARTICLES-SC-005
+    titre: Supprimer un article
+    contexte: >
+      Un membre ne souhaite plus conserver un article publié
+      dans sa garde-robe.
+    situations:
+      - Le membre sélectionne un de ses articles.
+      - Le membre demande la suppression de l'article.
+      - L'article est supprimé et n'est plus accessible.
+
+  # MODÉRATION
+
+  - id: ARTICLES-SC-006
+    titre: Modérer un article
+    contexte: >
+      Un article nécessite une intervention de modération.
+    situations:
+      - Le modérateur identifie l'article concerné.
+      - Le modérateur demande de retirer ou suspendre l'article.
+      - L'article n'est plus disponible pour les membres.

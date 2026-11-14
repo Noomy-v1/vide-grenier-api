@@ -1,0 +1,116 @@
+version: "0.1"
+
+recits:
+
+  # ============================================================
+  # GET /utilisateurs — CONSULTATION ET RECHERCHE
+  # ============================================================
+
+  - id: UTILISATEURS-001
+    scenario_source: UTILISATEURS-SC-001
+    titre: Consulter son profil personnel
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter mes informations personnelles
+        afin de vérifier ou retrouver mon profil.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations complètes
+        de l'utilisateur connecté afin de les afficher dans l'écran de profil.
+    criteres_acceptation:
+      - scenario: Consultation du profil par un membre authentifié
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+        lorsque:
+          - L'application demande les informations du profil personnel.
+        alors:
+          - L'API retourne les informations de l'utilisateur.
+          - Chaque profil contient son identifiant, son prénom, son nom, son courriel, son téléphone, son adresse, sa bio, sa photo et son solde de portefeuille.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande les informations du profil personnel.
+        alors:
+          - L'API refuse l'accès aux informations et retourne une erreur d'authentification.
+
+  - id: UTILISATEURS-002
+    scenario_source: UTILISATEURS-SC-002
+    titre: Consulter le profil public d'une vendeuse
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux consulter le profil public d'une vendeuse
+        afin de connaître son quartier, sa bio et ses articles avant d'acheter.
+    utilisateur_systeme:
+      acteurs: [Application mobile Natives 3]
+      recit: >
+        En tant qu'application mobile, je veux obtenir les informations publiques
+        d'un utilisateur donné afin de les afficher dans l'écran de profil public.
+    criteres_acceptation:
+      - scenario: Consultation du profil public par un membre authentifié
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - L'utilisateur demandé existe.
+        lorsque:
+          - L'application demande le profil public de cet utilisateur.
+        alors:
+          - L'API retourne les informations publiques de l'utilisateur.
+          - Chaque profil public contient son identifiant, son prénom, son nom, sa photo, son quartier, sa bio et son rôle, sans le courriel, le téléphone, l'adresse ni le solde de portefeuille.
+      - scenario: Consultation d'un utilisateur inexistant
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un membre.
+          - Aucun utilisateur ne correspond à l'identifiant demandé.
+        lorsque:
+          - L'application demande le profil public de cet utilisateur.
+        alors:
+          - L'API indique que l'utilisateur n'a pas été trouvé.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande le profil public d'un utilisateur.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'authentification.
+
+  - id: UTILISATEURS-003
+    scenario_source: UTILISATEURS-SC-003
+    titre: Consulter la liste de tous les utilisateurs
+    labels: [utilisateurs, get, recit-utilisateur]
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux consulter la liste de tous les utilisateurs
+        afin de superviser la communauté de la plateforme.
+    utilisateur_systeme:
+      acteurs: [Interface Postman du modérateur]
+      recit: >
+        En tant qu'interface d'administration, je veux obtenir les informations
+        de l'ensemble des utilisateurs afin de les présenter au modérateur.
+    criteres_acceptation:
+      - scenario: Consultation de la liste par un modérateur authentifié
+        etant_donne:
+          - L'application dispose d'un jeton valide associé à un modérateur.
+        lorsque:
+          - L'application demande la liste de tous les utilisateurs.
+        alors:
+          - L'API retourne l'ensemble des utilisateurs.
+          - Chaque utilisateur contient son identifiant, son prénom, son nom et son rôle.
+      - scenario: Consultation sans jeton valide
+        etant_donne:
+          - L'application ne dispose pas d'un jeton valide.
+        lorsque:
+          - L'application demande la liste de tous les utilisateurs.
+        alors:
+          - L'API refuse l'accès aux informations et retourne une erreur d'authentification.
+      - scenario: Consultation avec un rôle insuffisant
+        etant_donne:
+          - L'application dispose d'un jeton valide qui n'est pas associé au rôle modérateur.
+        lorsque:
+          - L'application demande la liste de tous les utilisateurs.
+        alors:
+          - L'API refuse l'accès et retourne une erreur d'autorisation.

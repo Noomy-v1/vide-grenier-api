@@ -1,0 +1,102 @@
+version: "0.1"
+
+scenarios:
+
+  # ============================================================
+  # COMMANDES — CONSULTATION ET SUIVI
+  # ============================================================
+
+  - id: COMMANDES-SC-001
+    titre: Suivre ses achats
+    contexte: >
+      Une membre achète régulièrement sur la plateforme et souhaite garder un œil
+      sur l'ensemble de ses commandes.
+    situations:
+      - Elle consulte l'historique de ses commandes, filtré par statut.
+      - Elle consulte le détail d'une commande pour voir l'article, la vendeuse et le type de livraison.
+
+  - id: COMMANDES-SC-002
+    titre: Préparer la remise de ses articles vendus
+    contexte: >
+      Un membre qui vend des vêtements de sa garde-robe veut savoir lesquels de
+      ses articles ont été commandés afin de préparer les ramassages et les envois.
+    situations:
+      - Il consulte les commandes reçues sur ses articles.
+      - Il consulte le détail d'une commande pour connaître le type de livraison choisi par l'acheteur.
+
+  - id: COMMANDES-SC-003
+    titre: Superviser les transactions de la plateforme
+    contexte: >
+      Un modérateur souhaite avoir une vue d'ensemble des transactions effectuées
+      sur la plateforme au cours du dernier mois.
+    situations:
+      - Il consulte la liste de toutes les commandes, filtrée par statut.
+
+  - id: COMMANDES-SC-004
+    titre: Diagnostiquer un problème de commande signalé
+    contexte: >
+      Un membre signale à un modérateur qu'il a payé un article qu'il n'a jamais
+      pu ramasser. Le modérateur doit consulter les informations nécessaires au
+      diagnostic.
+    situations:
+      - Le modérateur recherche la commande concernée à l'aide de l'interface d'administration.
+      - Il consulte le détail de la commande ainsi que les mouvements de portefeuille associés.
+
+  # ============================================================
+  # COMMANDES — CRÉATION ET GESTION
+  # ============================================================
+
+  - id: COMMANDES-SC-005
+    titre: Acheter un article avec ramassage en personne
+    contexte: >
+      Une membre de Rosemont repère un manteau d'hiver vendu par une personne du
+      même quartier. Elle préfère aller le chercher elle-même pour éviter les frais
+      de livraison.
+    situations:
+      - Elle passe une commande avec ramassage en personne à l'aide de l'application mobile.
+      - Elle consulte ensuite sa commande, qui est en attente de paiement.
+
+  - id: COMMANDES-SC-006
+    titre: Acheter un article avec livraison à domicile
+    contexte: >
+      Un membre du Plateau-Mont-Royal trouve une paire de bottes vendue par une
+      personne de Villeray. Il n'a pas le temps de se déplacer et accepte de payer
+      les frais fixes de livraison.
+    situations:
+      - Il passe une commande avec livraison à domicile à l'aide de l'application mobile.
+      - Il consulte le total de sa commande, qui inclut le prix de l'article et les frais de livraison.
+
+  - id: COMMANDES-SC-007
+    titre: Payer une commande en attente
+    contexte: >
+      Un membre a passé une commande la veille et souhaite maintenant la payer
+      à l'aide de son portefeuille.
+    situations:
+      - Il paie sa commande à l'aide de l'application mobile; son portefeuille est débité et la commande passe au statut « payée ».
+      - L'article passe au statut « vendu » et le portefeuille de la vendeuse est crédité.
+
+  - id: COMMANDES-SC-008
+    titre: Tenter d'acheter un article déjà vendu
+    contexte: >
+      Deux membres consultent le même chandail au même moment. Le premier
+      finalise sa commande quelques secondes avant le second.
+    situations:
+      - Le second membre tente de commander l'article et est informé qu'il n'est plus disponible.
+
+  - id: COMMANDES-SC-009
+    titre: Changer d'avis avant de payer
+    contexte: >
+      Une membre a commandé une robe, mais change d'avis avant de la payer.
+    situations:
+      - Elle annule sa commande à l'aide de l'application mobile.
+      - L'article redevient disponible dans le catalogue pour les autres membres.
+
+  - id: COMMANDES-SC-010
+    titre: Commande annulée à la suite du retrait d'un article
+    contexte: >
+      Un modérateur constate qu'une annonce contrevient aux règles de la plateforme,
+      alors qu'un membre a déjà passé une commande sur cet article, sans l'avoir
+      encore payée.
+    situations:
+      - Le modérateur retire l'article à l'aide de l'interface d'administration.
+      - La commande en attente associée est annulée automatiquement; l'acheteur constate l'annulation en consultant ses commandes.

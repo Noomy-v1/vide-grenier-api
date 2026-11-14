@@ -1,0 +1,121 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-007
+    scenario_source: ARTICLES-SC-004
+    titre: Modifier son article
+    labels: [articles, patch, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux modifier un article que j'ai publié
+        afin de mettre à jour ses informations.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux envoyer les modifications
+        d'un article afin de mettre à jour ses informations.
+
+    criteres_acceptation:
+      - scenario: Modification d'un article existant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article
+          qui lui appartient
+        lorsque: >
+          Le membre demande la modification d'une ou plusieurs
+          informations de l'article
+        alors: >
+          Le système modifie les informations demandées et conserve
+          les autres informations de l'article.
+
+      - scenario: Article inexistant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article inexistant
+        lorsque: >
+          Le membre demande la modification de l'article
+        alors: >
+          Le système n'effectue aucune modification et indique que
+          l'article est introuvable.
+
+      - scenario: Données invalides
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article
+          qui lui appartient
+        lorsque: >
+          Le membre demande une modification avec des données invalides
+        alors: >
+          Le système n'applique pas les données invalides et retourne
+          une erreur indiquant que les données sont invalides.
+
+      - scenario: Modification de l'article d'un autre membre
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article
+          appartenant à un autre membre
+        lorsque: >
+          Le membre demande la modification de l'article
+        alors: >
+          Le système refuse la modification et retourne
+          une erreur d'autorisation.
+
+      - scenario: Modification sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande la modification d'un article
+        alors: >
+          Le système refuse la modification et retourne
+          une erreur d'authentification.
+
+  - id: ARTICLES-008
+    scenario_source: ARTICLES-SC-006
+    titre: Retirer ou suspendre un article
+    labels: [articles, patch, moderation, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Modérateur
+      recit: >
+        En tant que modérateur, je veux retirer ou suspendre
+        un article afin de modérer le contenu de la plateforme.
+
+    utilisateur_systeme:
+      acteurs: [Postman]
+      recit: >
+        En tant qu'interface Postman, je veux envoyer une demande
+        de modération afin de retirer ou suspendre un article.
+
+    criteres_acceptation:
+      - scenario: Retrait ou suspension d'un article existant
+        etant_donne: >
+          Un modérateur authentifié avec un jeton valide et un article existant
+        lorsque: >
+          Le modérateur demande de retirer ou suspendre l'article
+        alors: >
+          Le système applique l'action de modération et l'article
+          n'est plus disponible pour les membres.
+
+      - scenario: Article inexistant
+        etant_donne: >
+          Un modérateur authentifié avec un jeton valide et un article inexistant
+        lorsque: >
+          Le modérateur demande de retirer ou suspendre l'article
+        alors: >
+          Le système n'effectue aucune modification et indique que
+          l'article est introuvable.
+
+      - scenario: Action sans jeton valide
+        etant_donne: >
+          Un modérateur sans jeton valide
+        lorsque: >
+          Le modérateur demande de retirer ou suspendre un article
+        alors: >
+          Le système refuse l'action et retourne une erreur d'authentification.
+
+      - scenario: Action avec un rôle insuffisant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide
+        lorsque: >
+          Le membre demande de retirer ou suspendre l'article d'un autre membre
+        alors: >
+          Le système refuse l'action et retourne une erreur d'autorisation.

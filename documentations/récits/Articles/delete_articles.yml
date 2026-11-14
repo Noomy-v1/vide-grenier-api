@@ -1,0 +1,57 @@
+version: "0.1"
+
+recits:
+  - id: ARTICLES-009
+    scenario_source: ARTICLES-SC-005
+    titre: Supprimer définitivement son article
+    labels: [articles, delete, recit-utilisateur]
+
+    utilisateur_final:
+      acteur: Membre
+      recit: >
+        En tant que membre, je veux supprimer définitivement
+        un article que j'ai publié afin de le retirer de ma garde-robe.
+
+    utilisateur_systeme:
+      acteurs: [Application mobile]
+      recit: >
+        En tant qu'application mobile, je veux demander la suppression
+        d'un article afin qu'il soit définitivement retiré.
+
+    criteres_acceptation:
+      - scenario: Suppression d'un article existant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article
+          qui lui appartient
+        lorsque: >
+          Le membre demande la suppression de l'article
+        alors: >
+          Le système supprime l'article et celui-ci n'est plus accessible.
+
+      - scenario: Article inexistant
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article inexistant
+        lorsque: >
+          Le membre demande la suppression de l'article
+        alors: >
+          Le système ne supprime aucune ressource et indique que
+          l'article est introuvable.
+
+      - scenario: Suppression sans jeton valide
+        etant_donne: >
+          Un membre sans jeton valide
+        lorsque: >
+          Le membre demande la suppression d'un article
+        alors: >
+          Le système ne supprime pas l'article et retourne
+          une erreur d'authentification.
+
+      - scenario: Suppression de l'article d'un autre membre
+        etant_donne: >
+          Un membre authentifié avec un jeton valide et un article
+          appartenant à un autre membre
+        lorsque: >
+          Le membre demande la suppression de l'article
+        alors: >
+          Le système ne supprime pas l'article et retourne
+          une erreur d'autorisation.

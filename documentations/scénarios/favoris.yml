@@ -1,0 +1,28 @@
+version: "0.1"
+
+scenarios:
+
+  # ============================================================
+  # FAVORIS
+  # ============================================================
+
+  - id: FAVORIS-SC-001
+    titre: Sauvegarder un article pour plus tard
+    contexte: >
+      Un membre parcourt le fil d'articles et trouve un vêtement qui
+      l'intéresse, mais n'est pas prêt à l'acheter tout de suite.
+    situations:
+      - Il ajoute l'article à ses favoris pour le retrouver facilement.
+      - Plus tard, il consulte sa liste de favoris pour revoir les articles sauvegardés.
+      - Il vérifie si un article précis se trouve déjà dans ses favoris avant d'appuyer sur le bouton "like".
+      - Il retire un article de ses favoris qu'il ne veut plus surveiller.
+
+  - id: FAVORIS-SC-002
+    titre: Être averti si le prix d'un article favori baisse
+    contexte: >
+      Un membre a mis un article en favori parce que le prix lui semblait
+      un peu élevé. Il aimerait être avisé si la vendeuse baisse le prix
+      plutôt que de devoir revérifier manuellement.
+    situations:
+      - Il active la notification de baisse de prix sur un de ses favoris.
+      - Il désactive la notification plus tard s'il n'est plus intéressé.

@@ -1,0 +1,132 @@
+@startuml
+title API Vide Grenier - Diagramme des classes du modèle
+
+hide empty members
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam ArrowFontSize 12
+skinparam note {
+  BackgroundColor #FFF8DC
+  BorderColor #B8A44C
+}
+
+class Portefeuille {
+  solde : décimal
+}
+
+class Utilisateur {
+  id : entier
+  prenom : texte
+  nom : texte
+  courriel : texte
+  telephone : texte [0..1]
+  adresse : texte [0..1]
+  bio : texte [0..1]
+  photo : URI [0..1]
+  role : texte
+}
+
+class Quartier {
+  id : entier
+  nom : texte
+  arrondissement : texte
+}
+
+class MouvementPortefeuille {
+  id : entier
+  type : texte
+  montant : décimal
+  date : dateHeure
+  statut : texte [0..1]
+}
+
+class Commande {
+  id : entier
+  dateCreation : dateHeure
+  statut : texte
+  modeLivraison : texte
+  prixArticle : décimal
+  fraisLivraison : décimal
+  total : décimal
+}
+
+class Favori {
+  id : entier
+  notificationBaissePrix : booléen
+  dateAjout : dateHeure
+}
+
+class Article {
+  id : entier
+  nom : texte
+  description : texte
+  marque : texte
+  etat : texte
+  couleur : texte
+  taille : texte
+  genre : texte
+  prix : décimal
+  photos : URI [1..*]
+  modesLivraisonOfferts : texte [1..*]
+  statut : texte
+}
+
+class Categorie {
+  id : entier
+  nom : texte
+  description : texte [0..1]
+}
+
+Portefeuille "1" -down- "1" Utilisateur : possède
+Portefeuille "1" -right- "0..*" MouvementPortefeuille : enregistre
+Commande "0..1" -up- "0..*" MouvementPortefeuille : origine
+Utilisateur "1" -right- "0..*" Commande : acheteur
+Utilisateur "1" -right- "0..*" Commande : vendeur
+Utilisateur "1" -right- "0..*" Favori : ajoute
+Utilisateur "1" -right- "0..*" Article : vend
+Utilisateur "0..*" -down- "0..1" Quartier : quartier du profil
+Commande "0..*" -right- "1" Article : concerne
+Favori "0..*" -right- "1" Article : concerne
+Quartier "1" -right- "0..*" Article : localise
+Categorie "1" -up- "0..*" Article : classe
+
+note top of Utilisateur : role : membre, moderateur
+
+note top of Portefeuille
+  Identifié par son utilisateur dans l'API.
+  soldePortefeuille dans les vues utilisateur
+  représente le solde de ce portefeuille.
+end note
+
+note right of MouvementPortefeuille
+  type : vente_creditee, depot, retrait,
+  achat_debite, correction_moderateur
+  statut : en_attente, traite
+  Un dépôt ou un retrait peut ne pas avoir de commande.
+end note
+
+note right of Commande
+  statut : en_attente, payee, annulee
+  modeLivraison : ramassage, livraison
+end note
+
+note top of Article
+  statut : disponible, vendu, retire, suspendu
+  modesLivraisonOfferts : ramassage, livraison
+end note
+
+legend bottom
+  **Remarques de modélisation**
+  Modèle métier construit à partir des ressources et schémas OpenAPI.
+  Les DTO de création, modification et réponse ne sont pas des entités supplémentaires.
+  Les associations représentent les liens ; les champs …Id ne sont pas répétés.
+  Décimal est proposé pour les montants ; le contrat utilise number/double.
+  Choix de modélisation à confirmer : un portefeuille par utilisateur,
+  plusieurs commandes historiques possibles pour un article.
+  OpenAPI ne fixe pas toutes les cardinalités métier inverses.
+end legend
+
+@enduml
